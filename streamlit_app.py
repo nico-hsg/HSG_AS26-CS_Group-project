@@ -36,6 +36,7 @@ import requests
 from data import load_stations, load_snow_depth, load_weather, load_resorts, link_stations_to_resorts
 import folium
 from streamlit_folium import st_folium 
+import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
 
 # Add more imports here when you need them, for example:
 #   folium and streamlit_folium (map), plotly (charts), sklearn (model)
@@ -866,10 +867,153 @@ def show_about_model(results):
     Website:  The "About our model" tab: data sources, what a good week is, inputs, results chart.
     Returns:  nothing
     """
-    # TODO [FABIO+JULIAN | Task 10]
-    # Hint:      Julian tells you what to explain. Short texts and one chart: model versus historical average per round.
+    # TODO [FABIO | Task 10]
+    # Hint:     Short texts and one chart: model versus historical average per round.
     # Done when: someone outside the course understands what we predict and how well.
     pass
+
+# The file where the walk-forward results of test_model() are saved (see make_model_results.py).
+# The page only reads this file, because running test_model() on every click would take far too long.
+MODEL_RESULTS_PATH = "model_results.csv"
+
+
+def load_model_results():
+    """
+    Goal:     Read the saved results of test_model(), so the website never has to train the model again.
+    Website:  Not visible directly. Feeds the "About our model" tab.
+    Returns:  the results table (one row per test year), or None if the file does not exist yet
+    """
+    # No cache here on purpose: the file is tiny, and without a cache the page shows new results
+    # as soon as Julian saves them. If the file does not exist yet, we return None, so the page can
+    # show a friendly warning instead of crashing.
+    try:
+        return pd.read_csv(MODEL_RESULTS_PATH)
+    except FileNotFoundError:
+        return None
+
+
+def show_about_model(results):
+
+    st.title("📊 About our model")
+
+    # What we predict. We take the numbers from Section 0, so the text always matches the settings.
+    st.header("What we predict")
+    st.write(
+        f"Snow-Proof estimates the chance of a good ski week at a Swiss ski resort. "
+        f"We call a week good when the measured snow depth at the weather station next to the resort "
+        f"is at least {GOOD_SNOW_CM} cm on average over {GOOD_WEEK_DAYS} days in a row. "
+        f"If even one day of the week has no measurement, we do not count the week at all, "
+        f"because we cannot say for sure whether it was good. "
+        f"We only look at the ski season from December to April.")
+
+    # Data sources. Only the sources the app really uses today are listed here.
+    st.header("Data sources")
+    st.markdown(
+        "- **MeteoSwiss Open Data**: the weather stations and their daily measured snow depth. "
+        "This is the only data our model learns from.\n"
+        "- **swisstopo**: the coordinates and summit heights in our list of ski resorts.\n"
+        "- **transport.opendata.ch**: the travel time by public transport to each resort.\n"
+        "- **OpenStreetMap**: the background of the map. Map data © OpenStreetMap contributors.")
+
+    # The inputs of the model, in plain words, plus the promise that we do not use future information.
+    st.header("What the model looks at")
+    st.markdown(
+        "- **The weather station** next to the resort, because every place has its own snow pattern.\n"
+        "- **The altitude of the station**, because higher places usually keep their snow longer.\n"
+        "- **The month and the day** your holiday starts, because snow builds up in winter and melts in spring.")
+    
+    st.write(
+        "The model only uses information that is known before your holiday starts, so the real weather "
+        "of your holiday week is never an input. As a result, the chance is an honest look into the "
+        "future and not a hidden copy of the answer.")
+
+    # Which model we use and why (based on train_model() in Section 3).
+    st.header("Which model and why")
+    st.write(
+        "We use a random forest, which is a group of 100 small decision trees that vote together. "
+        "We chose it because it can learn patterns that are not a straight line, for example that snow "
+        "is reliable above a certain altitude and only in the middle of the season. "
+        "We kept each tree small, so the model learns general patterns instead of memorising single weeks.")
+
+    # How good the model is. First the explanation, then the numbers and the chart.
+    st.header("How good is it")
+    st.write(
+        "We test the model with walk-forward testing. In every round, the model only learns from the "
+        "years before a test year, and then it predicts the weeks of that test year, which it has never seen. "
+        "This is the same situation as in real life, because we also cannot learn from the future. "
+        "In each round we compare the model with the historical average, which simply asks how often "
+        "this time of the season was good at this station in earlier years.")
+    
+    st.write(
+        "We measure the quality with the Brier score. It compares each predicted chance with what really "
+        "happened, so a model that says 90% for a week that turns out good gets a small error. "
+        "A lower Brier score is better, and 0 would be a perfect model.")
+
+    # If the results file is missing, we stop here with a friendly message instead of an error.
+    if results is None or results.empty:
+        st.warning(
+            "The test results are not available yet. As soon as the model has been tested, "
+            "the numbers and the chart will appear here."
+        )
+        return
+
+    # Average over all rounds, so the reader gets one simple number per method.
+    model_brier = results["rf_brier"].mean()
+    baseline_brier = results["baseline_brier"].mean()
+    model_accuracy = results["rf_accuracy"].mean()
+
+    # Key numbers side by side. delta_color="inverse" shows a lower (better) Brier score in green.
+    column_1, column_2, column_3 = st.columns(3)
+    column_1.metric(
+        "Brier score of our model (lower is better)",
+        f"{model_brier:.3f}",
+        delta=f"{model_brier - baseline_brier:+.3f} vs. historical average",
+        delta_color="inverse",
+    )
+    column_2.metric("Brier score of the historical average", f"{baseline_brier:.3f}")
+    column_3.metric("Accuracy of our model", f"{model_accuracy:.0%}")
+
+    # The chart: one pair of bars per test year, so the reader can compare both methods round by round.
+    figure = go.Figure()
+    figure.add_trace(go.Bar(
+        x=results["test_year"].astype(str),
+        y=results["rf_brier"],
+        name="Our model",
+    ))
+    figure.add_trace(go.Bar(
+        x=results["test_year"].astype(str),
+        y=results["baseline_brier"],
+        name="Historical average",
+    ))
+    figure.update_layout(
+        barmode="group",
+        title="Brier score per test year (lower is better)",
+        xaxis_title="Test year",
+        yaxis_title="Brier score",
+    )
+    st.plotly_chart(figure)
+
+    # One honest sentence that is calculated from the results, so it stays true when the numbers change.
+    rounds_won = (results["rf_brier"] < results["baseline_brier"]).sum()
+    st.write(
+        f"Our model had a lower Brier score than the historical average in {rounds_won} of "
+        f"{len(results)} test years."
+    )
+
+    # The full table for readers who want every number. It is hidden by default to keep the page short.
+    with st.expander("Show the full results table"):
+        st.dataframe(results)
+
+    # Limitations. Honest points, so nobody mistakes the chance for a promise.
+    st.header("Limitations")
+    st.markdown(
+        "- **Station versus slope**: we measure snow at one weather station near the resort, "
+        "so the snow on the slopes can be deeper or thinner than at the station.\n"
+        "- **Short records**: we train on winters since 2015, so a few unusual winters can have "
+        "a large effect on the result.\n"
+        "- **A chance is not a guarantee**: a chance of 80% still means that about one week in five "
+        "is not good, because nobody can know the weather months in advance."
+    )
 
 
 def show_about_us():
@@ -878,11 +1022,34 @@ def show_about_us():
     Website:  The "About us" tab.
     Returns:  nothing
     """
-    # TODO [FABIO | Task 10]
-    # Hint:      A few sentences and one line per team member.
-    # Done when: everyone checked their own line.
-    pass
+    st.title("👥 About Snow-Proof")
 
+    # 1. The problem we solve (Requirement 1: problem clearly stated).
+    st.header("Why Snow-Proof")
+    st.write(
+        "Many people book their ski holiday months in advance, but nobody knows then whether there will "
+        "be enough snow. As a result, families and groups often pay for a week with brown slopes or closed runs. "
+        "Snow-Proof uses years of real snow measurements to show how likely a good ski week is at each "
+        "Swiss resort, so you can choose the resort and the week with the best chance before you book."
+    )
+
+    # 2. The team, one line per person (from the Contribution Matrix in README.md).
+    st.header("The team")
+    st.write("We are five students at the University of St. Gallen (HSG).")
+    st.markdown(
+        "- **Fabio Nänni**: project management, code structure, integration and testing\n"
+        "- **Nico Nänni**: snow and weather data, database and ski resort information\n"
+        "- **Julian Keller**: model training and evaluation\n"
+        "- **Jan Keller**: address search, travel times, holiday filters and resort ranking\n"
+        "- **Noah Ackermann**: user interface, map and charts"
+    )
+
+    # 3. How we used AI (Requirement 7). We write this text ourselves, so it stays a placeholder for now.
+    st.header("How we used AI")
+    # TODO [EVERYONE | GenAI reflection]
+    # Write our own honest reflection here: what AI helped with, where it was wrong, what we learned.
+    # Use GENAI_LOG.md as the source.
+    st.info("This section is coming soon.")
 
 # The following section codes the overall user interface. Each Subsite of the overall website is divided by if page == xy
 st.set_page_config(page_title="Snow-Proof", page_icon="🏔️", layout="wide")
@@ -897,6 +1064,7 @@ page = st.sidebar.radio(
     [
         "🏠 Home",
         "🎿 Holidayplanner",
+        "📊 About our model",
         "👥 About Us"
     ],)
 
@@ -940,10 +1108,15 @@ if page == "🎿 Holidayplanner":
 
     st.dataframe(relevant_data)
 
+# Here we code the "About our model" section. It reads the saved test results instead of training the model.
+if page == "📊 About our model":
+    results = load_model_results()
+    show_about_model(results)
 
 # Here we code the "About Us" section
 if page == "👥 About Us":
-    st.title("👥 About Snow-Proof")
+    show_about_us()
+
 
 # =============================================================================
 # SECTION 6: THE PAGE: PUTTING IT TOGETHER (Fabio, Task 12)
