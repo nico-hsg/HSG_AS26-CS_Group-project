@@ -24,7 +24,7 @@ function names, docstrings and TODO placeholders, the documentation templates, a
 | 26.10.2026 | Nico | Claude Code | Write load_weather (Open-Meteo Historical Weather API) because of a time budget | The whole function and the WEATHER_URL constant, cited in the source code | Reviewed and tested it |
 | 27.11.2026 | Fabio | Claude Code | Explain what test_model() returns and draft the two About tabs | First draft of show_about_model(), show_about_us() and the navigation | Reviewed the draft line by line, decided what stays (chart and Brier score as proof for Req 5), integrated it and fixed the errors myself |
 | 27.11.2026 | Fabio | Claude Code | Run Julian's test_model() once to get the real results | The results table, saved as model_results.csv | Checked where the numbers come from, decided to commit them and asked Julian to confirm them |
-| 27.11.2026 | Fabio | Claude Code | Draft a script that saves the test results | First draft of the script, help with GitHub | Chose to keep it as a separate file, renamed it to model_results_maker.py, replaced a version that could not run and tested both files |
+| 27.11.2026 | Fabio | Claude Code | Draft a script that saves the test results | First draft of the script | Decided that the website only reads the saved results instead of training the model on every click, checked that the script recreates exactly the same numbers, and made it rerunnable for Julian when the model changes |
 | | | | | | |
 
 ## Reflection (for the video)
