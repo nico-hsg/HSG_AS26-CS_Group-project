@@ -672,36 +672,29 @@ def school_holidays(canton):
     # Hint:      OpenHolidays API ("/SchoolHolidays"). Sportferien are often missing, so the user
     #            must always be able to pick dates by hand.
     # Done when: Zurich shows its Christmas holidays.
-        url = "https://transport.opendata.ch/v1/connections"
-        parameter  = {
-            "from": starting_place,
-            "to": destination_stop,
-            "transportations[]": ["train", "bus"],
-            "limit": 1,
+    year = pd.Timestamp.now().year + 1
+   
+
+    url = "https://openholidaysapi.org/SchoolHolidays"
+    parameter  = {
+            "countryIsoCode": "CH",
+            "subdivsionCode": "CH-" + canton,
+            "languageIsoCode": "DE",
+            "validForm": str(year) +"-01-01",
+            "validTo": str(year) +"-12-31"
         }
     
     
-        # Anfrage senden; nach spätestens 15 Sekunden ohne Antwort abbrechen.
-        try:
-            antwort = requests.get(url, params=parameter, timeout=15)
-            antwort.raise_for_status()
-    
-        except requests.exceptions.RequestException:
-            # Reisezeit unbekannt, wenn die Abfrage fehlschlägt.
-            return None
-    
-        # Die Antwort als Python-Daten einlesen.
-        daten = antwort.json()
-        verbindungen = daten["connections"]
-        if not verbindungen:
-            return None
-        verbindung =  verbindungen [0]
-        abfahrt = verbindung ["from"]["departureTimestamp"]
-        ankunft = verbindung ["to"] ["arrivalTimestamp"]
-    
-        minuten = (ankunft - abfahrt)//60 
-        return minuten
+    antwort = requests.get(url, params=parameter , timeout=15)
+    antwort.raise_for_status()
+    daten = antwort.json()
 
+    ferien = []
+    for eintrag in daten:
+        anfang = eintrag["startDate“] 
+        ende = eintag ["endDate"]
+        ferien.append((anfang, ende))
+    return ferien 
 
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
     """
