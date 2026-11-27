@@ -551,7 +551,7 @@ def predict_resorts(model, resorts, start_date, end_date):
 # location-search API and helped with input handling and error messages.
 
 # travel_time_minutes():
-# The Function was developed and adapted by Jan with step-by-step assistance.
+# The Function was developed and adapted by Jan with assistance.
 # AI reviewed the code, suggested corrections and simplifications. 
 
 # school_holidays():
@@ -561,11 +561,12 @@ def predict_resorts(model, resorts, start_date, end_date):
 # filter_resorts() and rank_resorts():
 # Jan worked through the filtering and ranking logic and entered
 # or adapted parts of the code. The assistant answered questions,
-# reviewed changes and also supplied minor implementations
+# reviewed changes and also supplied implementations
 # suggestions, including the travel-filter loop and ranking steps.
 
 # Verification:
 # The assistant ran isolated tests with controlled examples and
+# live transport API checks.
 
 # AI reference:
 # OpenAI. (2026). ChatGPT / Codex [AI coding assistant].
@@ -671,7 +672,35 @@ def school_holidays(canton):
     # Hint:      OpenHolidays API ("/SchoolHolidays"). Sportferien are often missing, so the user
     #            must always be able to pick dates by hand.
     # Done when: Zurich shows its Christmas holidays.
-    pass
+        url = "https://transport.opendata.ch/v1/connections"
+        parameter  = {
+            "from": starting_place,
+            "to": destination_stop,
+            "transportations[]": ["train", "bus"],
+            "limit": 1,
+        }
+    
+    
+        # Anfrage senden; nach spätestens 15 Sekunden ohne Antwort abbrechen.
+        try:
+            antwort = requests.get(url, params=parameter, timeout=15)
+            antwort.raise_for_status()
+    
+        except requests.exceptions.RequestException:
+            # Reisezeit unbekannt, wenn die Abfrage fehlschlägt.
+            return None
+    
+        # Die Antwort als Python-Daten einlesen.
+        daten = antwort.json()
+        verbindungen = daten["connections"]
+        if not verbindungen:
+            return None
+        verbindung =  verbindungen [0]
+        abfahrt = verbindung ["from"]["departureTimestamp"]
+        ankunft = verbindung ["to"] ["arrivalTimestamp"]
+    
+        minuten = (ankunft - abfahrt)//60 
+        return minuten
 
 
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
