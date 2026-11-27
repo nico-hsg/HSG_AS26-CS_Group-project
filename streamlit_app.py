@@ -593,7 +593,7 @@ def travel_time_minutes(starting_place, resort):
 
     # Verbindung vom Startort zur Zielhaltestelle des Skigebiets abfragen.
     url = "https://transport.opendata.ch/v1/connections"
-    parameter = {
+    parameter  = {
         "from": starting_place,
         "to": destination_stop,
         "transportations[]": ["train", "bus"],
