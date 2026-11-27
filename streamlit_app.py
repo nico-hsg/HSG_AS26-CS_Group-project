@@ -872,7 +872,7 @@ def show_about_model(results):
     # Done when: someone outside the course understands what we predict and how well.
     pass
 
-# The file where the walk-forward results of test_model() are saved (see make_model_results.py).
+# The file where the walk-forward results of test_model() are saved (see model_results_maker.py).
 # The page only reads this file, because running test_model() on every click would take far too long.
 MODEL_RESULTS_PATH = "model_results.csv"
 
