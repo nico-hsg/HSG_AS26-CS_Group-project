@@ -860,23 +860,9 @@ def show_snow_check(resort, chance, average, snow_depth):
     pass
 
 
-def show_about_model(results):
-    """
-    Goal:     Explain our model to users and graders.
-    Input:    the results table from test_model()
-    Website:  The "About our model" tab: data sources, what a good week is, inputs, results chart.
-    Returns:  nothing
-    """
-    # TODO [FABIO | Task 10]
-    # Hint:     Short texts and one chart: model versus historical average per round.
-    # Done when: someone outside the course understands what we predict and how well.
-    pass
-
 # The file where the walk-forward results of test_model() are saved (see model_results_maker.py).
 # The page only reads this file, because running test_model() on every click would take far too long.
 MODEL_RESULTS_PATH = "model_results.csv"
-
-
 def load_model_results():
     """
     Goal:     Read the saved results of test_model(), so the website never has to train the model again.
@@ -893,7 +879,12 @@ def load_model_results():
 
 
 def show_about_model(results):
-
+    """
+    Goal:     Explain our model to users and graders.
+    Input:    the results table from test_model()
+    Website:  The "About our model" tab: data sources, what a good week is, inputs, results chart.
+    Returns:  nothing
+    """
     st.title("📊 About our model")
 
     # What we predict. We take the numbers from Section 0, so the text always matches the settings.
