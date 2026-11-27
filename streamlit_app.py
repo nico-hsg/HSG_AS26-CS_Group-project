@@ -537,6 +537,41 @@ def predict_resorts(model, resorts, start_date, end_date):
 # Website part: the filters in the sidebar and the ranked list below the map.
 # =============================================================================
 
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 4: LOCATION, TRAVEL AND FILTERS 
+# =============================================================================
+# The following functions were developed with assistance
+# from OpenAI ChatGPT / Codex
+
+# AI supported the development of this section
+# through explanations, code review, debugging and simplification.
+
+# check_starting_place():
+# The Ai-assistant provided help withthe initial implementation, explained the
+# location-search API and helped with input handling and error messages.
+
+# travel_time_minutes():
+# The Function was developed and adapted by Jan with step-by-step assistance.
+# AI reviewed the code, suggested corrections and simplifications. 
+
+# school_holidays():
+# The intended approach was discussed with the assistant.
+# AI reviewed the code, suggested corrections and simplifications.
+
+# filter_resorts() and rank_resorts():
+# Jan worked through the filtering and ranking logic and entered
+# or adapted parts of the code. The assistant answered questions,
+# reviewed changes and also supplied minor implementations
+# suggestions, including the travel-filter loop and ranking steps.
+
+# Verification:
+# The assistant ran isolated tests with controlled examples and
+
+# AI reference:
+# OpenAI. (2026). ChatGPT / Codex [AI coding assistant].
+# https://chatgpt.com/
+# =============================================================================
+
 def check_starting_place(starting_place):
     # Leerzeichen am Anfang und Ende entfernen.
     starting_place = starting_place.strip()
