@@ -680,19 +680,21 @@ def school_holidays(canton):
             "countryIsoCode": "CH",
             "subdivsionCode": "CH-" + canton,
             "languageIsoCode": "DE",
-            "validForm": str(year) +"-01-01",
+            "validFrom": str(year) +"-01-01",
             "validTo": str(year) +"-12-31"
         }
     
-    
-    antwort = requests.get(url, params=parameter , timeout=15)
-    antwort.raise_for_status()
-    daten = antwort.json()
+    try: 
+        antwort = requests.get(url, params=parameter , timeout=15)
+        antwort.raise_for_status()
+        daten = antwort.json()
+    except requests.exceptions.RequestException:
+        return []
 
     ferien = []
     for eintrag in daten:
-        anfang = eintrag["startDate“] 
-        ende = eintag ["endDate"]
+        anfang = eintrag ["startDate"] 
+        ende = eintrag ["endDate"]
         ferien.append((anfang, ende))
     return ferien 
 
