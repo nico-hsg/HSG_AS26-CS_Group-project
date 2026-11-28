@@ -1093,7 +1093,7 @@ def show_about_us():
         "Swiss resort, so you can choose the resort and the week with the best chance before you book."
     )
 
-    # 2. The team, one line per person (from the Contribution Matrix in README.md).
+    # 2. The team, one line per person (from the Contribution Matrix in CONTRIBUTIONS.md).
     st.header("The team")
     st.write("We are five students at the University of St. Gallen (HSG).")
     st.markdown(

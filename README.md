@@ -54,7 +54,7 @@ data and only downloads what is new.
 | `model_results_maker.py` | Runs the model test once and saves the results to `model_results.csv` |
 | `model_results.csv` | The saved test results, shown on the "About our model" page |
 | `requirements.txt` | The Python packages the app needs |
-| `CONTRIBUTIONS.md` | Who did what |
+| `CONTRIBUTIONS.md` | Our Contribution Matrix: who worked on which task |
 | `GENAI_LOG.md` | How we used AI tools |
 
 ## How the code is organised
