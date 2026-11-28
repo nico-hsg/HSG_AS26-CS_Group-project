@@ -62,6 +62,9 @@ SEASON_MONTHS = [12, 1, 2, 3, 4]  # December to April
 # SECTION 2: GOOD-WEEK LABELS (Nico + Julian, Task 4)
 # Website part: nothing visible directly. This is the "answer" the model learns from.
 # =============================================================================
+# AI usage (Nico's part): the docstrings of check_good_week() and label_good_weeks() and the use of
+# the Section 0 settings in them were written by Claude Code (Anthropic), model Claude Opus 5.5,
+# on 28.11.2026 and reviewed by Nico. See GENAI_LOG.md.
 
 
 def check_good_week(snow_depth):

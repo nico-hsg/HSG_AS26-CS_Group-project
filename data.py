@@ -12,6 +12,33 @@ import sqlite3 as sql
 import requests
 
 # =============================================================================
+# AI USAGE DECLARATION - data.py (SECTION 1)
+# =============================================================================
+# Tool and model: Claude Code (Anthropic), model Claude Opus 5.5.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# load_stations(), init_database(), save_snow_depth(), read_snow_depth(), load_resorts(),
+# measure_distance_km():
+#   Written by Nico. The assistant explained the APIs and pandas/SQLite tools and reviewed the code.
+# mark_downloaded(), needs_download(), download_snow_file(), load_snow_depth() (current version):
+#   The assistant gave templates with blanks; Nico filled in the logic and tested it.
+# link_stations_to_resorts():
+#   Nico chose the linking rule. The assistant proposed and explained a column-based version
+#   segment by segment; Nico then wrote the function himself.
+# load_weather():
+#   Written by the assistant at Nico's request (time budget); Nico reviewed and tested it.
+# resorts.csv (read by load_resorts()):
+#   The data was collected by the assistant (web sources and swisstopo APIs); each row cites its sources.
+# Comments on the outlook in load_resorts():
+#   Written by the assistant, shortened at Nico's request.
+#
+# AI reference:
+# Anthropic. (2026). Claude Code (Claude Opus 5.5) [AI coding assistant].
+# https://claude.com/claude-code
+# =============================================================================
+
+# =============================================================================
 # SECTION 1: GETTING THE DATA (Nico, Task 3 and 5)
 # Website part: nothing visible directly. Everything else is built on this data.
 # =============================================================================
@@ -277,7 +304,8 @@ def load_weather(lat, lon, start_date, end_date):
                 because the data lags a few days behind.
     Returns:    A table with date, temperature_c, snowfall_cm (one row per day).
     """
-    # Code written by Claude Code (Anthropic) on 26.10.2026 at Nico's request, reviewed by Nico.
+    # AI-generated implementation: Claude Code (Anthropic), model Claude Opus 5.5, 26.10.2026,
+    # at Nico's request; reviewed and tested by Nico. See GENAI_LOG.md.
 
     # The API expects dates as text in the format yyyy-mm-dd
     start = pd.to_datetime(start_date).strftime("%Y-%m-%d")
