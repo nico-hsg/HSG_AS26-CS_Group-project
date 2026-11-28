@@ -10,6 +10,7 @@ import streamlit as st
 import pandas as pd
 import sqlite3 as sql
 import requests
+from io import StringIO
 
 # =============================================================================
 # AI USAGE DECLARATION - data.py (SECTION 1)
@@ -32,6 +33,9 @@ import requests
 #   The data was collected by the assistant (web sources and swisstopo APIs); each row cites its sources.
 # Comments on the outlook in load_resorts():
 #   Written by the assistant, shortened at Nico's request.
+# read_meteoswiss_csv():
+#   Written by the assistant at Fabio's request, because the MeteoSwiss server blocked the direct
+#   pandas download on some computers; Fabio tested it.
 # =============================================================================
 
 # =============================================================================
@@ -164,6 +168,21 @@ def needs_download(dataset, location):
     return last_download[:4] < today[:4]
 
 
+def read_meteoswiss_csv(url):
+    """
+    Goal:       Download one MeteoSwiss CSV file and turn it into a table.
+    Input:      URL of the CSV file.
+    Website:    Not visible.
+    Returns:    The file as a pandas table.
+    Why:        Reading the URL directly with pd.read_csv was blocked by the MeteoSwiss server on
+                some computers (connection reset). Downloading it with requests first works everywhere.
+    """
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()  # Stop with a clear error if the server answers with an error
+    response.encoding = "cp1252"  # MeteoSwiss files use this encoding (umlauts in station names)
+    return pd.read_csv(StringIO(response.text), sep=";")
+
+
 def download_snow_file(url):
     """
     Goal:       Download one MeteoSwiss snow file and prepare it
@@ -172,7 +191,7 @@ def download_snow_file(url):
     Returns:    A table with station_code, date, snow_depth_cm (all days in the file).
     """
     # Reading one MeteoSwiss file (historical or recent)
-    snow = pd.read_csv(url, sep=";", encoding="cp1252")
+    snow = read_meteoswiss_csv(url)
 
     # Converting text dates into real dates
     snow["date"] = pd.to_datetime(snow["reference_timestamp"], format="%d.%m.%Y %H:%M")
@@ -224,17 +243,13 @@ def load_stations():
     """
 
     # Loading weather station data from Meteoschweiz.
-    stations = pd.read_csv(
-        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_stations.csv",
-        sep=";",
-        encoding="cp1252"
+    stations = read_meteoswiss_csv(
+        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_stations.csv"
     )
 
     # Loading inventory data on which station measures which parameter, and since when.
-    inventory = pd.read_csv(
-        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_datainventory.csv",
-        sep=";",
-        encoding="cp1252"
+    inventory = read_meteoswiss_csv(
+        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_datainventory.csv"
     )
 
     # Keeping only the stations that measure snow depth.
