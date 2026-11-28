@@ -1155,7 +1155,7 @@ if page == "🎿 Holidayplanner":
 
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
-    resorts = load_resorts()
+    resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
