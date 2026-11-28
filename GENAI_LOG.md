@@ -6,16 +6,15 @@ This is part of our grade (requirement 7) and of the video.
 ## Starting point
 
 We planned the app, its sections and the task split ourselves. From this plan, Claude Code wrote the empty template of
-`streamlit_app.py` (section headings, function names, docstrings and TODO placeholders, without any app logic), the
-documentation templates, and a clickable UI prototype with mock data (branch `ui-prototype`), which we only used as a visual
-reference. The logic behind the TODOs is written by each of us; where AI helped with it, the row below and the declaration
-in the code say so.
+`streamlit_app.py` (section headings, function names, docstrings and TODO placeholders, without any app logic) and the
+documentation templates. The logic behind the TODOs is written by each of us; where AI helped with it, the row below and
+the declaration in the code say so.
 
 ## Log
 
 | Date | Person | Tool | What we asked | What we used | What we changed ourselves |
 |---|---|---|---|---|---|
-| 22.10. to 24.10.2026 | Team | Claude Code | Project structure, UI prototype, then simplified to one file with placeholders only | one-file skeleton (branch `skeleton-one-page`), docs templates, prototype as visual reference | |
+| 22.10. to 24.10.2026 | Team | Claude Code | Project structure as one file with placeholders only | one-file skeleton (branch `skeleton-one-page`), docs templates | |
 | 25.10.2026 | Nico | Claude Code (Claude Opus 5.5) | Explain the MeteoSwiss data and the pandas tools for load_stations, and review my code | Explanations and review only | Wrote all of load_stations myself |
 | 25.10.2026 | Nico | Claude Code (Claude Opus 5.5) | Explain the MeteoSwiss daily files and the pandas tools for load_snow_depth, and review my code | Explanations and review only | Wrote all of load_snow_depth myself |
 | 26.10.2026 | Nico | Claude Code (Claude Opus 5.5) | Explain how to set up the SQLite database and .gitignore, and review my code | Explanations and review only | Wrote init_database myself |

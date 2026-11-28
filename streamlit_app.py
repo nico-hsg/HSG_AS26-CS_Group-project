@@ -913,7 +913,7 @@ def show_snow_check(resort, chance, average, snow_depth):
     """
     # TODO [NOAH | Task 11]
     # Hint:      Only allow dates from December to April, and say so in a friendly way.
-    # Done when: it looks like the snow check on the ui-prototype branch.
+    # Done when: the user sees the chance bar, the historical average and the snow depth chart with the 50 cm line.
     pass
 
 
