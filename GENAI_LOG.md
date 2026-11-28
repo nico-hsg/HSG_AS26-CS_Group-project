@@ -25,6 +25,7 @@ function names, docstrings and TODO placeholders, the documentation templates, a
 | 27.11.2026 | Fabio | Claude Code | Explain what test_model() returns and draft the two About tabs | First draft of show_about_model(), show_about_us() and the navigation | Reviewed the draft line by line, decided what stays (chart and Brier score as proof for Req 5), integrated it and fixed the errors myself |
 | 27.11.2026 | Fabio | Claude Code | Run Julian's test_model() once to get the real results | The results table, saved as model_results.csv | Checked where the numbers come from, decided to commit them and asked Julian to confirm them |
 | 27.11.2026 | Fabio | Claude Code | Write a script that automatically saves the test results to model_results.csv | The whole script (model_results_maker.py) | Reviewed and tested it |
+| 28.11.2026 | Nico | Claude Code | Find every place that still described the old good-week rule, and align it with the team decision (average snow depth) | Docstrings for check_good_week and label_good_weeks, Section 0 settings used instead of fixed numbers, updated wording in the file header and README | Checked that the labels stay identical (tested on Davos and Zermatt 2018-2021) and reviewed the diff |
 | | | | | | |
 
 ## Reflection (for the video)

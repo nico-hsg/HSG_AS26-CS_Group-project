@@ -1,9 +1,9 @@
 # Snow-Proof
 
 Snow-Proof is a Streamlit web app that shows Swiss ski resorts on a map. Click a resort to see its slopes and key
-facts, then check the chance of a **good ski week** for your holiday dates: at least 50 cm of measured snow depth on all
-7 days at the station next to the resort. The chance comes from **our own machine learning model**, trained on measured
-snow depth (MeteoSwiss) and historical weather (Open-Meteo), and it is always compared with the simple historical average.
+facts, then check the chance of a **good ski week** for your holiday dates: at least 50 cm of measured snow depth on average
+over 7 days in a row at the station next to the resort. The chance comes from **our own machine learning model**, trained on
+measured snow depth (MeteoSwiss), and it is always compared with the simple historical average.
 
 **Status: skeleton.** The app lives in `streamlit_app.py`, except Section 1 (data), which is in `data.py`. Every part has a placeholder with its goal,
 the part of the website it builds, a short hint and a "Done when" check. We write the code ourselves. The planned look is on the `Prototype` branch.

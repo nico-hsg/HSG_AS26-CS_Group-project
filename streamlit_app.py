@@ -3,7 +3,7 @@ Snow-Proof: where will the snow be good for your ski holiday?
 
 The app shows Swiss ski resorts on a map. The user clicks a resort, sees its slopes, and checks
 the chance of a "good ski week" for their holiday dates. A good ski week means at least 50 cm of
-measured snow depth on all 7 days at the station next to the resort. The chance comes from our
+measured snow depth on average over 7 days in a row at the station next to the resort. The chance comes from our
 own machine learning model, and we always compare it with the simple historical average.
 
 Run it:   streamlit run streamlit_app.py
@@ -47,7 +47,7 @@ import plotly.graph_objects as go #draws the interactive bar chart (model vs. hi
 # The rules of our project in one place. Change a number here, and the whole app follows.
 # =============================================================================
 
-GOOD_SNOW_CM = 50                 # minimum snow depth on every day of the week
+GOOD_SNOW_CM = 50                 # minimum average snow depth over the week
 GOOD_WEEK_DAYS = 7                # a ski week has 7 days
 SEASON_MONTHS = [12, 1, 2, 3, 4]  # December to April
 
@@ -65,9 +65,16 @@ SEASON_MONTHS = [12, 1, 2, 3, 4]  # December to April
 
 
 def check_good_week(snow_depth):
+    """
+    Goal:     Decide for one week whether it was a good ski week.
+    Input:    a list with the measured snow depth (cm) of each day of the week
+    Website:  Not visible directly. Used by label_good_weeks().
+    Returns:  1 = good (average at least GOOD_SNOW_CM), 0 = not good,
+              None = unknown (not exactly GOOD_WEEK_DAYS days, or a day without measurement)
+    """
 
-    # Check that exactly 7 days are available
-    if len(snow_depth) != 7:
+    # Check that exactly one full week is available
+    if len(snow_depth) != GOOD_WEEK_DAYS:
         return None
 
     # Check whether any snow measurement is missing
@@ -75,16 +82,25 @@ def check_good_week(snow_depth):
         return None
 
     # Calculate average snow depth
-    average = sum(snow_depth) / 7
+    average = sum(snow_depth) / GOOD_WEEK_DAYS
 
     # Decide whether it was a good week
-    if average >= 50:
+    if average >= GOOD_SNOW_CM:
         return 1
     else:
         return 0
 
 
 def label_good_weeks(snow_data):
+    """
+    Goal:     For every possible week: was it a good ski week? 1 = yes, 0 = no, empty = unknown.
+    Input:    the snow depth table from load_snow_depth() (one or more stations)
+    Website:  Not visible directly. The model learns from these labels.
+    Note:     A "week" is every period of GOOD_WEEK_DAYS days in a row (one per start day), fully
+              inside SEASON_MONTHS. Periods with a gap in the dates are skipped. The rule itself is
+              in check_good_week(): average snow depth of at least GOOD_SNOW_CM (team decision).
+    Returns:  a table with station_code, week_start, year, good_week
+    """
 
     # Sort measurements by station and date
     snow_data = snow_data.sort_values(["station_code", "date"])
@@ -98,9 +114,9 @@ def label_good_weeks(snow_data):
         station_data = station_data.reset_index(drop=True)
 
         # Check every possible seven-day period
-        for i in range(len(station_data) - 6):
+        for i in range(len(station_data) - GOOD_WEEK_DAYS + 1):
 
-            week_data = station_data.iloc[i:i+7]
+            week_data = station_data.iloc[i:i+GOOD_WEEK_DAYS]
 
             start_date = week_data["date"].iloc[0]
             end_date = week_data["date"].iloc[-1]
@@ -115,7 +131,7 @@ def label_good_weeks(snow_data):
 
 
             # Only evaluate weeks fully within December-April
-            if not all(month in [12, 1, 2, 3, 4]
+            if not all(month in SEASON_MONTHS
                        for month in week_data["date"].dt.month):
                 continue
 
