@@ -5,9 +5,11 @@ This is part of our grade (requirement 7) and of the video.
 
 ## Starting point
 
-We used Claude Code to generate the starting structure of the project: the sections of `streamlit_app.py`, the
-function names, docstrings and TODO placeholders, the documentation templates, and a clickable UI prototype with mock data (branch
-`ui-prototype`) as a visual reference. All logic behind the TODOs is written by us.
+We planned the app, its sections and the task split ourselves. From this plan, Claude Code wrote the empty template of
+`streamlit_app.py` (section headings, function names, docstrings and TODO placeholders, without any app logic), the
+documentation templates, and a clickable UI prototype with mock data (branch `ui-prototype`), which we only used as a visual
+reference. The logic behind the TODOs is written by each of us; where AI helped with it, the row below and the declaration
+in the code say so.
 
 ## Log
 

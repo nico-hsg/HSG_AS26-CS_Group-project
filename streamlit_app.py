@@ -6,7 +6,7 @@ the chance of a "good ski week" for their holiday dates. A good ski week means a
 measured snow depth on average over 7 days in a row at the station next to the resort. The chance comes from our
 own machine learning model, and we always compare it with the simple historical average.
 
-Run it:   streamlit run streamlit_app.py
+Run it:   python -m streamlit run streamlit_app.py   (full instructions in README.md)
 
 How this file is organised (top to bottom, in the order the app needs it):
 
@@ -16,14 +16,10 @@ How this file is organised (top to bottom, in the order the app needs it):
   Section 3  The machine learning model       Julian (+ Jan)
   Section 4  Location, travel, filters        Jan
   Section 5  What the user sees               Noah (+ Jan); the two About tabs: Fabio
-  Section 6  The page: putting it together    Fabio
+  Section 6  The page: putting it together    Noah (navigation) + Fabio (integration)
 
-Find your work: search this file for "TODO [YOURNAME" (for example "TODO [NICO").
-Each placeholder tells you the goal, which part of the website it builds, a short hint,
-and when it is done. HOW you write it is up to you.
-
-Rule for working together: only edit your own section. Git can combine changes from
-different sections automatically, but not when two people change the same lines.
+Section 1 lives in data.py. Every function has a docstring with its goal, the part of the
+website it serves, and what it returns.
 """
 
 import streamlit as st
@@ -37,9 +33,6 @@ from data import load_stations, load_snow_depth, load_weather, load_resorts, lin
 import folium
 from streamlit_folium import st_folium 
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
-
-# Add more imports here when you need them, for example:
-#   folium and streamlit_folium (map), plotly (charts), sklearn (model)
 
 
 # =============================================================================
@@ -62,9 +55,17 @@ SEASON_MONTHS = [12, 1, 2, 3, 4]  # December to April
 # SECTION 2: GOOD-WEEK LABELS (Nico + Julian, Task 4)
 # Website part: nothing visible directly. This is the "answer" the model learns from.
 # =============================================================================
-# AI usage (Nico's part): the docstrings of check_good_week() and label_good_weeks() and the use of
-# the Section 0 settings in them were written by Claude Code (Anthropic), model Claude Opus 5.5,
-# on 28.11.2026 and reviewed by Nico. See GENAI_LOG.md.
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 2: GOOD-WEEK LABELS (Nico's part)
+# =============================================================================
+# Tool and model: Claude Code (Anthropic), model Claude Opus 5.5.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# check_good_week(), label_good_weeks():
+#   The docstrings and the use of the Section 0 settings were written by the assistant
+#   on 28.11.2026; Nico reviewed them and checked that the labels stay the same.
+# =============================================================================
 
 
 def check_good_week(snow_depth):
@@ -557,39 +558,27 @@ def predict_resorts(model, resorts, start_date, end_date):
 # =============================================================================
 
 # =============================================================================
-# AI USAGE DECLARATION - SECTION 4: LOCATION, TRAVEL AND FILTERS 
+# AI USAGE DECLARATION - SECTION 4: LOCATION, TRAVEL AND FILTERS (Jan)
 # =============================================================================
-# The following functions were developed with assistance
-# from OpenAI ChatGPT / Codex
-
-# AI supported the development of this section
-# through explanations, code review, debugging and simplification.
-
+# Tool and model: ChatGPT / Codex (OpenAI), model Astra 6.1.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function (overall: explanations, code review, debugging and simplification):
 # check_starting_place():
-# The Ai-assistant provided help withthe initial implementation, explained the
-# location-search API and helped with input handling and error messages.
-
+#   The assistant helped with the first version, explained the location-search API
+#   and helped with input handling and error messages.
 # travel_time_minutes():
-# The Function was developed and adapted by Jan with assistance.
-# AI reviewed the code, suggested corrections and simplifications. 
-
+#   Developed and adapted by Jan with assistance. The assistant reviewed the code and
+#   suggested corrections and simplifications.
 # school_holidays():
-# The intended approach was discussed with the assistant.
-# AI reviewed the code, suggested corrections and simplifications.
-
-# filter_resorts() and rank_resorts():
-# Jan worked through the filtering and ranking logic and entered
-# or adapted parts of the code. The assistant answered questions,
-# reviewed changes and also supplied implementations
-# suggestions, including the travel-filter loop and ranking steps.
-
-# Verification:
-# The assistant ran isolated tests with controlled examples and
-# live transport API checks.
-
-# AI reference:
-# OpenAI. (2026). ChatGPT / Codex [AI coding assistant].
-# https://chatgpt.com/
+#   Jan discussed the approach with the assistant. The assistant reviewed the code and
+#   suggested corrections and simplifications.
+# filter_resorts(), rank_resorts():
+#   Jan worked through the filtering and ranking logic and wrote or adapted parts of the code.
+#   The assistant answered questions, reviewed changes and also suggested implementations,
+#   including the travel-filter loop and the ranking steps.
+# Testing:
+#   The assistant ran isolated tests with controlled examples and live checks of the transport API.
 # =============================================================================
 
 def check_starting_place(starting_place):
@@ -629,6 +618,9 @@ def check_starting_place(starting_place):
     return vorschlaege, ""
 
 
+# Remember each answer for one hour, so the travel filter does not ask the transport API again
+# for all resorts every time the user changes another filter.
+@st.cache_data(ttl=3600)
 def travel_time_minutes(starting_place, resort):
     """
     Goal:     How long the trip by public transport takes from the user's city / village.
@@ -636,10 +628,6 @@ def travel_time_minutes(starting_place, resort):
     Website:  "Travel time" in the resort card, and the travel time filter.
     Returns:  minutes, or nothing if the place is unknown
     """
-    # TODO [JAN | Task 8]
-    # Hint:      transport.opendata.ch ("/v1/connections"). Only ask for a city or village, no
-    #            street address. Dates far in the future may give no answer: use a normal weekday.
-    # Done when: Zurich to Davos gives roughly 2 to 2.5 hours.
     destination_stop = resort["transport_stop"]
 
     # Ohne Zielhaltestelle können wir keine Verbindung abfragen.
@@ -724,9 +712,6 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     Website:  Which dots stay on the map, and "14 of 23 resorts match".
     Returns:  the filtered resorts table
     """
-    # TODO [JAN | Task 8]
-    # Hint:      With no filter set, return all resorts.
-    # Done when: choosing "VS" leaves only Valais resorts.
     filtered = resorts.copy()
 
     # Nur Skigebiete aus den ausgewählten Kantonen behalten.
@@ -752,9 +737,6 @@ def rank_resorts(resorts, chances):
     Website:  The ranked list below the map (only when holiday dates are set).
     Returns:  the resorts table sorted by chance, best first
     """
-    # TODO [JAN | Task 9]
-    # Hint:      Leave out resorts without a station.
-    # Done when: the first row has the highest chance.
     # chances enthält die Vorhersagen für eine Woche (Montag bis Sonntag).
     columns = ["resort_id", "week_start", "week_end", "probability"]
     chances_table = pd.DataFrame(chances, columns=columns)
@@ -777,7 +759,7 @@ def rank_resorts(resorts, chances):
 
 # =============================================================================
 # SECTION 5: WHAT THE USER SEES (Noah, Task 10 and 11; the two About tabs: Fabio)
-# Website part: everything on the screen. Look at the ui-prototype branch for the look.
+# Website part: everything on the screen.
 # =============================================================================
 
 
@@ -787,10 +769,6 @@ def show_sidebar():
     Website:  Sidebar: city / village, canton, max travel time, holiday dates, school holiday helper.
     Returns:  what the user chose (e.g. a dictionary)
     """
-    # TODO [NOAH+JAN | Task 10]
-    # Hint:      st.sidebar with text input, multiselect, slider and date input.
-    # Done when: changing a filter changes what the map shows.
-    
     st.sidebar.subheader("Filters for your trip")
 
     # Input of the starting location with which we calculate the travel time
@@ -803,10 +781,11 @@ def show_sidebar():
     # if starting_place is not None: Hier muss ich noch auf die Prüfung der Eingabe von Jan warten
     
 
-    # Input of the cantons in which the user possibly wants to travel
+    # Input of the cantons in which the user possibly wants to travel.
+    # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
     possible_cantons = st.sidebar.multiselect(
         "Possible cantons for your trip",
-        ["AG", "AI", "AR", "BE", "BL", "FR", "GL", "GR", "JU", "LU", "NE", "NW", "OW", "SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZR"]
+        sorted(load_resorts()["canton"].unique())
     )
 
     # Maximum time (in minutes) the user wants to travel from the given starting location to the disered destination
@@ -937,6 +916,18 @@ def show_snow_check(resort, chance, average, snow_depth):
     # Done when: it looks like the snow check on the ui-prototype branch.
     pass
 
+
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 5: THE TWO "ABOUT" TABS (Fabio)
+# =============================================================================
+# Tool and model: Claude Code (Anthropic), model Claude Opus 5.5.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# load_model_results(), show_about_model(), show_about_us():
+#   The assistant wrote a first draft at Fabio's request. Fabio reviewed it line by line, decided
+#   what stays (e.g. the chart and the Brier score as proof for our model), and fixed the errors himself.
+# =============================================================================
 
 # The file where the walk-forward results of test_model() are saved (see model_results_maker.py).
 # The page only reads this file, because running test_model() on every click would take far too long.
@@ -1120,6 +1111,17 @@ def show_about_us():
     # Use GENAI_LOG.md as the source.
     st.info("This section is coming soon.")
 
+
+# =============================================================================
+# SECTION 6: THE PAGE: PUTTING IT TOGETHER (Noah, Task 10; Fabio, Task 12)
+# Website part: the navigation and the order of everything on each page. This is the code that actually runs.
+# =============================================================================
+
+# TODO [FABIO | Task 12]
+# Goal:      On the Holidayplanner, train the model once, and when the user has chosen valid dates,
+#            show the chance per resort (predict_resorts) and the ranked list (rank_resorts).
+# Done when: a user can pick a resort, enter dates and see the chance, without errors.
+
 # The following section codes the overall user interface. Each Subsite of the overall website is divided by if page == xy
 st.set_page_config(page_title="Snow-Proof", page_icon="🏔️", layout="wide")
 
@@ -1144,6 +1146,26 @@ if page == "🏠 Home":
 
     st.subheader(
         "Enjoy Skiing in Switzerland by optimizing the planning of your trip."
+    )
+
+    # The problem our app solves (Requirement 1), stated on the first page every user sees.
+    st.header("The problem")
+    st.write(
+        "Most people book their ski holiday months in advance, but nobody knows then whether there will "
+        "be enough snow. Snow-Proof uses years of real snow measurements from MeteoSwiss to show how likely "
+        "a good ski week is at each Swiss resort, so you can pick the resort and the week with the best "
+        f"chance before you book. A good ski week means at least {GOOD_SNOW_CM} cm of snow on average "
+        f"over {GOOD_WEEK_DAYS} days in a row."
+    )
+
+    # A short guide, so a new user knows where to start.
+    st.header("How to use Snow-Proof")
+    st.markdown(
+        "1. Open the **Holidayplanner** in the menu on the left.\n"
+        "2. Optional: enter your hometown, the cantons you like and how long you want to travel.\n"
+        "3. Choose your holiday week (7 days between December and April).\n"
+        "4. Look at the resorts on the map and compare them.\n"
+        "5. Read **About our model** to see how we calculate the chance and how good it is."
     )
 
 # Here we code the highly important holidayplaner as our main service
@@ -1185,18 +1207,3 @@ if page == "📊 About our model":
 # Here we code the "About Us" section
 if page == "👥 About Us":
     show_about_us()
-
-
-# =============================================================================
-# SECTION 6: THE PAGE: PUTTING IT TOGETHER (Fabio, Task 12)
-# Website part: the order of everything on the page. This is the code that actually runs.
-# =============================================================================
-
-# This section was moved to nr. 5 by Noah 
-
-# TODO [FABIO | Task 12]
-# Goal:      Call the functions above in the right order, so the page works from top to bottom.
-# Website:   The whole page: tabs "Explore", "About our model", "About us".
-# Hint:      Order on the Explore tab: sidebar -> filter resorts -> map -> resort card -> snow check
-#            -> ranked list. Connect each part as soon as its owner says it is done.
-# Done when: a user can pick a resort, enter dates and see the chance, without errors.

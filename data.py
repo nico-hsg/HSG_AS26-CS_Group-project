@@ -32,10 +32,6 @@ import requests
 #   The data was collected by the assistant (web sources and swisstopo APIs); each row cites its sources.
 # Comments on the outlook in load_resorts():
 #   Written by the assistant, shortened at Nico's request.
-#
-# AI reference:
-# Anthropic. (2026). Claude Code (Claude Opus 5.5) [AI coding assistant].
-# https://claude.com/claude-code
 # =============================================================================
 
 # =============================================================================

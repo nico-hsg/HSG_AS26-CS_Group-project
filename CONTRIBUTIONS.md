@@ -4,7 +4,7 @@ Fill this in during the project, not at the end. One row per piece of work. Link
 
 | Date | Person | Task | What I did | Files | Pull request |
 |---|---|---|---|---|---|
-| 22.10. to 24.10.2026 | Fabio | 1, 2 | Planned the project structure: defined what the app and the skeleton must contain, decided the setup (one file, no database, task split, placeholder format), reviewed every version, set up the GitHub repository and the Streamlit deployment. The skeleton code and documents were generated with Claude Code (see GENAI_LOG.md). | all | |
+| 22.10. to 24.10.2026 | Fabio | 1, 2 | Planned the project structure: defined what the app and the skeleton must contain, decided the setup (one file, no database, task split, placeholder format), reviewed every version, set up the GitHub repository and the Streamlit deployment. From this plan, Claude Code wrote the empty template (section headings, function names, docstrings and TODO placeholders, no app logic) and the document templates (see GENAI_LOG.md). | all | |
 | 25.10.2026 | Nico | 3 | Wrote `load_stations`: the MeteoSwiss stations that measure snow depth (station list filtered with the data inventory) | `data.py` | commit dda4304 |
 | 25.10.2026 | Nico | 3 | Wrote `load_snow_depth`: daily snow depth per station, combining the historical and recent MeteoSwiss files | `data.py` | commit 0ce8b30 |
 | 26.10.2026 | Nico | 3, 4 | Designed and built the SQLite database (`snow_depth_table`, `update_table`) with save and read functions and a download logbook, so snow data is only downloaded when needed | `data.py`, `.gitignore` | commits c81a556, 10caae9, 8cc2257 |
