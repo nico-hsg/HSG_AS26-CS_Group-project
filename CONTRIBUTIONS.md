@@ -12,7 +12,7 @@ Fill this in during the project, not at the end. One row per piece of work. Link
 | 26.10.2026 | Nico | 5 | Chose the 20 resorts and the approach (hand-made list first), and wrote `load_resorts`. The data in `resorts.csv` was collected with Claude Code, with a source for every row and summit heights from the swisstopo height API | `resorts.csv`, `data.py` | commit 8b02c27 |
 | 26.10.2026 | Nico | 4 | Defined the rule for linking a snow station to each resort (≤ 15 km away, ≤ 200 m below the resort's base, the nearest one wins) and wrote `measure_distance_km` and `link_stations_to_resorts` | `data.py` | commit 255618b |
 | 26.10.2026 | Nico | 3 | Added `load_weather` (Open-Meteo archive). The code was written by Claude Code because of the time budget; I reviewed and tested it | `data.py` | commit 7588420 |
-| 26.10.2026 | Nico | 5 | Tested OpenStreetMap as a source for piste km and lifts (Laax: 228 km measured vs 224 km official) and documented the plan for Version 2 | `data.py` | commit 28cbe89 |
+| 26.10.2026 | Nico | 5 | Planned a possible Version 2 (piste km and lifts from OpenStreetMap) and decided to keep the official figures for this version; the OpenStreetMap test was run by Claude Code | `data.py` | commit 28cbe89 |
 | 28.11.2026 | Nico | 4 | Aligned all descriptions with the team's average good-week rule; added docstrings to `check_good_week` and `label_good_weeks`, and made them use the Section 0 settings | `streamlit_app.py`, `README.md` | commit 65b0c5a |
 | | | | | | |
 
