@@ -785,14 +785,21 @@ def show_sidebar():
         sorted(load_resorts()["canton"].unique())
     )
 
+    
+    
     # The user selects the start and end date of the holiday in one date range field.
     holiday_dates = st.sidebar.date_input(
         label="Holiday dates",
-        value=(None, None),
+        value=(date.today(), date.today() + timedelta(days=6)),
         format="DD.MM.YYYY")
 
     # Only assign the dates once the user has selected both dates.
-    if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
+    # Keep the original variable names.
+    if (isinstance(holiday_dates, (tuple, list))
+        and len(holiday_dates) == 2
+        and holiday_dates[0] is not None
+        and holiday_dates[1] is not None):
+
         travel_date_start = holiday_dates[0]
         travel_date_end = holiday_dates[1]
     else:
