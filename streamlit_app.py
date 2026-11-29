@@ -741,18 +741,26 @@ def show_sidebar():
     )
 
     # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
-    vorschlaege, station_success = check_starting_place(starting_place)
-    if starting_place is not None:
+    if starting_place.strip(): # The check should only happen, if an input is given. This line checks if there is an input given (not empty or only spaces)
+
+        vorschlaege, station_success = check_starting_place(starting_place)
+
         if station_success == 1:
-            st.sidebar.success("We have found a valid starting location for your trip.")
+            st.sidebar.success(
+                "We have found a valid starting location for your trip."
+            )
 
         elif station_success == 0:
-            st.sidebar.warning("We could not find a valid starting location. "
-                               "Please check the spelling.")
+            st.sidebar.warning(
+                "We could not find a valid starting location. "
+                "Please check the spelling."
+            )
 
         elif station_success == 2:
-            st.sidebar.error("The location search is currently unavailable. "
-                             "Please try again later.")
+            st.sidebar.error(
+                "The location search is currently unavailable. "
+                "Please try again later."
+            )
 
     
 
