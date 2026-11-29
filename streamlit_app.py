@@ -785,10 +785,10 @@ def show_sidebar():
 
     # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
     if starting_place is not None: 
-        if station_success = 1:
+        if station_success == 1:
             st.sidebar.success("We have found a valid starting location for your trip.")
 
-        if station_success = 0:
+        if station_success == 0:
             st.sidebar.warning("We could not find a valid starting location for your trip. Please enter a valid train station or check the spelling.")
 
     
