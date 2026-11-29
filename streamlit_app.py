@@ -607,17 +607,17 @@ def check_starting_place(starting_place):
         return [], "The location search is currently unavailable."
 
     # Keep only results with a public transport stop ID.
+    station_success = None
+    
     vorschlaege = []
 
     for station in daten["stations"]:
         if station["id"] is not None:
             vorschlaege.append(station)
+            station_success = 1
 
     if not vorschlaege:
-        return [], (
-            "No matching place found. Please check the spelling "
-            "or enter a nearby train station."
-        )
+        station_success = 0
 
     return vorschlaege, ""
 
@@ -784,7 +784,14 @@ def show_sidebar():
     )
 
     # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
-    # if starting_place is not None: Hier muss ich noch auf die Prüfung der Eingabe von Jan warten
+    if starting_place is not None: 
+        if station_success = 1:
+            st.sidebar.success("We have found a valid starting location for your trip.")
+
+        if station_success = 0:
+            st.sidebar.warning("We could not find a valid starting location for your trip. Please enter a valid train station or check the spelling.")
+
+    
     
 
     # Input of the cantons in which the user possibly wants to travel.
