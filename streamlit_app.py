@@ -603,10 +603,7 @@ def check_starting_place(starting_place):
     except requests.exceptions.RequestException:
         return [], "The location search is currently unavailable."
 
-    # Keep only results with a public transport stop ID.
-    
-    station_sucess = 2
-    
+    # Keep only results with a public transport stop ID. The station_success variable is used to indicate whether a valid starting location was found (1) or not (0).
     vorschlaege = []
 
     for station in daten["stations"]:
@@ -617,7 +614,7 @@ def check_starting_place(starting_place):
     if not vorschlaege:
         station_success = 0
 
-    return vorschlaege, ""
+    return vorschlaege, station_success
 
 
 # Remember each answer for one hour, so the travel filter does not ask the transport API again
