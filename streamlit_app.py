@@ -729,47 +729,53 @@ def rank_resorts(resorts, chances):
 def show_sidebar():
     """
     Goal:     The optional filters on the left side.
-    Website:  Sidebar: city / village, canton, max travel time, holiday dates, school holiday helper.
+    Website:  Sidebar: city / village, canton, max travel time, holiday dates
     Returns:  what the user chose (e.g. a dictionary)
     """
     st.sidebar.subheader("Filters for your trip")
 
-    # Input of the starting location with which we calculate the travel time
-    starting_place = st.sidebar.text_input(
-        "Please enter your nearest trainstation with which we should calculate your travel time. Please be very specific, so that we can find the right location.",
-        placeholder="e.g. Zürich HB"
+    # Ask whether the user wants to consider public transport travel time
+    use_travel_filter = st.sidebar.checkbox(
+        "Consider public transport travel time",
+        value=False,
+        help="Activate this option if you want to plan your ski holiday based on the travel time from your nearest train station. If you leave it unchecked, no starting station is needed and all resorts can be considered."
     )
 
-    # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
-    if starting_place.strip(): # The check should only happen, if an input is given. This line checks if there is an input given (not empty or only spaces)
+    # Default values: no travel-time filter
+    starting_place = None
+    max_travelminutes = None
 
-        vorschlaege, station_success = check_starting_place(starting_place)
+    # Only ask for a starting station and travel time if the user wants this filter
+    if use_travel_filter:
 
-        if station_success == 1:
-            st.sidebar.success(
-                "We have found a valid starting location for your trip."
-            )
+        starting_place = st.sidebar.text_input(
+            "Your nearest train station",
+            placeholder="e.g. Zürich HB",
+            help="Enter your nearest train station. We use it to calculate the public transport travel time to each ski resort."
+        )
 
-        elif station_success == 0:
-            st.sidebar.warning(
-                "We could not find a valid starting location. "
-                "Please check the spelling."
-            )
+        if starting_place.strip():
 
-        elif station_success == 2:
-            st.sidebar.error(
-                "The location search is currently unavailable. "
-                "Please try again later."
-            )
+            vorschlaege, station_success = check_starting_place(starting_place)
 
+            if station_success == 1:
+                st.sidebar.success("We have found a valid starting location.")
 
-    # Maximum time (in minutes) the user wants to travel from the given starting location to the disered destination
-    max_travelminutes = st.sidebar.slider(
-        "Maximum time (in minutes) you are willing to travel",
-        min_value=30,
-        max_value=300, # Should this be incresed later on? talk to jan
-        step=15
-    )
+                max_travelminutes = st.sidebar.slider(
+                    "Maximum travel time (minutes)",
+                    min_value=30,
+                    max_value=300,
+                    value=120,
+                    step=15,
+                    help="Only ski resorts that can be reached within this travel time will be shown."
+                )
+
+            elif station_success == 0:
+                st.sidebar.warning("We could not find this train station. Please check the spelling.")
+
+            elif station_success == 2:
+                st.sidebar.error("The station search is currently unavailable. Please try again later.")
+
 
     # Input of the cantons in which the user possibly wants to travel.
     # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
