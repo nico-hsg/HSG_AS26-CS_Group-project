@@ -787,10 +787,11 @@ def show_sidebar():
 
     
     
-    # The user selects the start and end date of the holiday in one date range field.
+    # The user selects the start and end date of the holiday in one date range field. This code is made by AI and checked by Noah
     holiday_dates = st.sidebar.date_input(
         label="Holiday dates",
-        value=(date.today(), date.today() + timedelta(days=6)),
+        value=(pd.Timestamp.today().date(),
+        (pd.Timestamp.today() + pd.Timedelta(days=6)).date()),
         format="DD.MM.YYYY")
 
     # Only assign the dates once the user has selected both dates.
