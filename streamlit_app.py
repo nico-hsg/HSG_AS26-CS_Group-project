@@ -785,16 +785,20 @@ def show_sidebar():
         sorted(load_resorts()["canton"].unique())
     )
 
-    # The timespan in which the user's holiday takes place consists of the start and end date. The selection of these dates is coded in the following
-    travel_date_start = st.sidebar.date_input(
-    label = "Start date of your holiday",
-    value = None
-    )
+    # The user selects the start and end date of the holiday in one date range field.
+    holiday_dates = st.sidebar.date_input(
+        label="Holiday dates",
+        value=(None, None),
+        format="DD.MM.YYYY")
 
-    travel_date_end = st.sidebar.date_input(
-    label = "End date of your holiday",
-    value = None 
-    )
+    # Only assign the dates once the user has selected both dates.
+    if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
+        travel_date_start = holiday_dates[0]
+        travel_date_end = holiday_dates[1]
+    else:
+        travel_date_start = None
+        travel_date_end = None
+    
 
     # As the skiseason only takes place from December to April, we need to check whether the user has selected a date outside of this range. If so, we will display a warning message and ask the user to select a date within the skiseason
     if travel_date_start is not None and travel_date_end is not None:
