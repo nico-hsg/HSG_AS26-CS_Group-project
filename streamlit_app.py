@@ -779,8 +779,8 @@ def show_sidebar():
 
     # Input of the starting location with which we calculate the travel time
     starting_place = st.sidebar.text_input(
-        "Please enter your hometown with which we should calculate your travel time",
-        placeholder="e.g. Zürich"
+        "Please enter your nearest trainstation with which we should calculate your travel time. Please be very specific, so that we can find the right location.",
+        placeholder="e.g. Zürich HB"
     )
 
     # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
