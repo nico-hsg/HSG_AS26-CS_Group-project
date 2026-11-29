@@ -804,7 +804,7 @@ def show_sidebar():
         travel_date_end = None
     
 
-    # Here we check whether the date input is valid. The check consists of thre parts. If any of these checks fail, we display a warning message to the user and ask them to select a valid date range
+    # Here we check whether the date input is valid. The check consists of two parts. If any of these checks fail, we display a warning message to the user and ask them to select a valid date range
     if travel_date_start is not None and travel_date_end is not None: # The check should only take place, if the user has already entered travel dates
     
         date_error = False # This variable is used to keep track of whether any of the checks have failed. If all checks pass, we display a success message to the user
@@ -814,12 +814,7 @@ def show_sidebar():
             st.sidebar.warning("Please select a date within the skiseason (December to April)")
             date_error = True
 
-        # Second check: Is the end date after the start date?
-        if travel_date_start >= travel_date_end:
-            st.sidebar.warning("Please select a valid date range (end date must be after start date)")
-            date_error = True
-
-        # Third check: Is the selected date range exactly 7 days long?
+        # Second check: Is the selected date range exactly 7 days long?
         if (travel_date_end - travel_date_start).days != 6:
             st.sidebar.warning("Please select a date range that is exactly 7 days long")
             date_error = True
