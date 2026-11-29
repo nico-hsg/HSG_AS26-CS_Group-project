@@ -1182,7 +1182,7 @@ if page == "🎿 Holidayplanner":
 
     st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
 
-    starting_place, max_travelminutes, possible_cantons, travel_date_start, travel_date_end = show_sidebar()
+    starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
     resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
