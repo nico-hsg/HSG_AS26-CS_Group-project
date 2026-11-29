@@ -681,13 +681,14 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     if possible_cantons:
         filtered = filtered[filtered["canton"].isin(possible_cantons)]
     
-    if starting_place:
-        passende_resorts =[]
+    if starting_place and max_travelminutes is not None:
+        passende_resorts = []
+
         for index, resort in filtered.iterrows():
             minuten = travel_time_minutes(starting_place, resort) 
-            if minuten is not None:
-                 if minuten <= max_travelminutes: 
-                    passende_resorts.append(index)
+
+            if minuten is not None and minuten <= max_travelminutes: 
+                passende_resorts.append(index)
         filtered = filtered.loc[passende_resorts ]
 
     return filtered
