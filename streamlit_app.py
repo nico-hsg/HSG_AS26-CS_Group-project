@@ -783,8 +783,7 @@ def show_sidebar():
     possible_cantons = st.sidebar.multiselect(
         "Preferred cantons for your holiday (optional)",
         sorted(load_resorts()["canton"].unique()),
-        help="Select the Swiss cantons in which you would like to go skiing. Only ski resorts in the selected cantons will be shown. If you leave this field empty, all cantons will be considered."
-    )
+        help="Select the Swiss cantons in which you would like to go skiing. Only ski resorts in the selected cantons will be shown. If you leave this field empty, all cantons will be considered.")
 
     
     
