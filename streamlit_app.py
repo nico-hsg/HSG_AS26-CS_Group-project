@@ -678,7 +678,7 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     filtered = resorts.copy()
 
     # Keep only resorts in the selected cantons.
-    if possible_cantons:
+    if possible_cantons is not None and len(possible_cantons) > 0:
         filtered = filtered[filtered["canton"].isin(possible_cantons)]
     
     if starting_place and max_travelminutes is not None:
