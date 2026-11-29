@@ -685,10 +685,10 @@ def school_holidays(canton):
     url = "https://openholidaysapi.org/SchoolHolidays"
     parameter  = {
             "countryIsoCode": "CH",
-            "subdivsionCode": "CH-" + canton,
+            "subdivisionCode": "CH-" + canton,
             "languageIsoCode": "DE",
-            "validFrom": str(year) +"-01-01",
-            "validTo": str(year) +"-12-31"
+            "validFrom": str(year-1) +"-12-01",
+            "validTo": str(year) +"-04-30"
         }
     
     try: 
