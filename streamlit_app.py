@@ -767,7 +767,7 @@ def show_sidebar():
     # Input of the cantons in which the user possibly wants to travel.
     # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
     possible_cantons = st.sidebar.multiselect(
-        "Possible cantons for your trip",
+        "Preferred cantons for your holiday (optional)",
         sorted(load_resorts()["canton"].unique())
     )
 
