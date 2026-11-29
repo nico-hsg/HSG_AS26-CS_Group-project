@@ -1195,6 +1195,31 @@ if page == "🎿 Holidayplanner":
 
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
+        # Load all weather stations
+    stations = load_stations()
+
+    # Load historical snow depth data for all stations
+    snow_data = []
+
+    for station_code in stations["station_code"]:
+        station_snow = load_snow_depth(
+            station_code,
+            "2015-01-01",
+            "2026-04-30"
+        )
+
+        snow_data.append(station_snow)
+
+    # Combine the snow data from all stations into one table
+    snow_data = pd.concat(snow_data, ignore_index=True)
+
+    # Create the good-week labels
+    labels = label_good_weeks(snow_data)
+
+    # Train the Random Forest model
+    model = train_model(labels, stations)
+
+
     resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
