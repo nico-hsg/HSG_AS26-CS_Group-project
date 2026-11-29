@@ -861,15 +861,20 @@ def show_map(resorts, chances):
             map_radius = 3 
 
         # To ensure greater overview, the colour of the circle should be based on the probability of a good week. The following code ensures that the colour is green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability
-         prediction = next(
-            (
-                item for item in ml_predictions
-                if item["resort_id"] == resort["resort_id"]
-            ),
-            None
-        )
+        # Find the prediction directly in the ML output
+        prediction = None
 
-        if prediction is None or prediction["probability"] is None:
+        if chances is not None:
+            prediction = next(
+                (
+                    item for item in chances
+                    if item["resort_id"] == resort["resort_id"]
+                ),
+                None
+            )
+
+        # Get the probability
+        if prediction is None or pd.isna(prediction["probability"]):
             color_circle = "grey"
         elif prediction["probability"] >= 0.7:
             color_circle = "green"
