@@ -601,17 +601,18 @@ def check_starting_place(starting_place):
         daten = antwort.json()
 
     except requests.exceptions.RequestException:
-        return [], "The location search is currently unavailable."
+        return [], 2
 
     # Keep only results with a public transport stop ID. The station_success variable is used to indicate whether a valid starting location was found (1) or not (0).
     vorschlaege = []
 
-    for station in daten["stations"]:
-        if station["id"] is not None:
+    for station in daten.get("stations", []):
+        if station.get("id") is not None:
             vorschlaege.append(station)
-            station_success = 1
 
-    if not vorschlaege:
+    if vorschlaege:
+        station_success = 1
+    else:
         station_success = 0
 
     return vorschlaege, station_success
@@ -740,15 +741,25 @@ def show_sidebar():
     )
 
     # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
-    check_starting_place(starting_place):
-    if starting_place is not None: 
-        if station_success == 1:
-            st.sidebar.success("We have found a valid starting location for your trip.")
+    vorschlaege, station_success = check_starting_place(starting_place)
 
-        if station_success == 0:
-            st.sidebar.warning("We could not find a valid starting location for your trip. Please enter a valid train station or check the spelling.")
+    if station_success == 1:
+        st.sidebar.success(
+            "We have found a valid starting location for your trip."
+        )
 
-    
+    elif station_success == 0:
+        st.sidebar.warning(
+            "We could not find a valid starting location. "
+            "Please check the spelling."
+        )
+
+    elif station_success == 2:
+        st.sidebar.error(
+            "The location search is currently unavailable. "
+            "Please try again later."
+        )
+
     
 
     # Input of the cantons in which the user possibly wants to travel.
