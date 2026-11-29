@@ -570,9 +570,6 @@ def predict_resorts(model, resorts, start_date, end_date):
 # travel_time_minutes():
 #   Developed and adapted by Jan with assistance. The assistant reviewed the code and
 #   suggested corrections and simplifications.
-# school_holidays():
-#   Jan discussed the approach with the assistant. The assistant reviewed the code and
-#   suggested corrections and simplifications.
 # filter_resorts(), rank_resorts():
 #   Jan worked through the filtering and ranking logic and wrote or adapted parts of the code.
 #   The assistant answered questions, reviewed changes and also suggested implementations,
@@ -671,45 +668,6 @@ def travel_time_minutes(starting_place, resort):
    
 
 
-
-def school_holidays(canton):
-    """
-    Goal:     School holiday dates of a canton, to suggest holiday dates.
-    Input:    canton code, e.g. "ZH"
-    Website:  The "use school holidays" helper in the sidebar.
-    Returns:  a list of (start_date, end_date)
-    Note:     canton is the school canton, not a destination canton.
-              An empty list means no results or a failed API request.
-    """
-    # TODO [JAN | Task 8]
-    # Hint:      OpenHolidays API ("/SchoolHolidays"). Sportferien are often missing, so the user
-    #            must always be able to pick dates by hand.
-    # Done when: Zurich shows its Christmas holidays.
-    year = pd.Timestamp.now().year + 1
-   
-
-    url = "https://openholidaysapi.org/SchoolHolidays"
-    parameter  = {
-            "countryIsoCode": "CH",
-            "subdivisionCode": "CH-" + canton,
-            "languageIsoCode": "DE",
-            "validFrom": str(year-1) +"-12-01",
-            "validTo": str(year) +"-04-30"
-        }
-    
-    try: 
-        antwort = requests.get(url, params=parameter , timeout=15)
-        antwort.raise_for_status()
-        daten = antwort.json()
-    except requests.exceptions.RequestException:
-        return []
-
-    ferien = []
-    for eintrag in daten:
-        anfang = eintrag ["startDate"] 
-        ende = eintrag ["endDate"]
-        ferien.append((anfang, ende))
-    return ferien 
 
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
     """
