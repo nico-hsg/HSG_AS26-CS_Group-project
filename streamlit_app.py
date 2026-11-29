@@ -782,7 +782,7 @@ def show_sidebar():
     # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
     possible_cantons = st.sidebar.multiselect(
         "Preferred cantons for your holiday (optional)",
-        sorted(load_resorts()["canton"].unique())
+        sorted(load_resorts()["canton"].unique()),
         help="Select the Swiss cantons in which you would like to go skiing. Only ski resorts in the selected cantons will be shown. If you leave this field empty, all cantons will be considered."
     )
 
