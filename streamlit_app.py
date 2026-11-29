@@ -804,22 +804,25 @@ def show_sidebar():
         travel_date_end = None
     
 
-    # As the skiseason only takes place from December to April, we need to check whether the user has selected a date outside of this range. If so, we will display a warning message and ask the user to select a date within the skiseason
-    if travel_date_start is not None and travel_date_end is not None:
-        if travel_date_start.month < 12 and travel_date_start.month > 4 or travel_date_end.month < 12 and travel_date_end.month > 4:
+    # Here we check whether the date input is valid. The check consists of thre parts. If any of these checks fail, we display a warning message to the user and ask them to select a valid date range
+    if travel_date_start is not None and travel_date_end is not None: # The check should only take place, if the user has already entered travel dates
+    
+        # First check: Are both dates within the ski season (December to April)?
+        if travel_date_start.month not in SEASON_MONTHS or travel_date_end.month not in SEASON_MONTHS:
             st.sidebar.warning("Please select a date within the skiseason (December to April)")
 
-    # Furthermore we need to check whether the end date is after the start date. If not, we will display a warning message and ask the user to select a valid, logical date range
-    if travel_date_start is not None and travel_date_end is not None:
-        if travel_date_start >= travel_date_end:
+         # Second check: Is the end date after the start date?
+        elif travel_date_start >= travel_date_end:
             st.sidebar.warning("Please select a valid date range (end date must be after start date)")
 
-    # Finally, we need to check whether the user has selected a date range that is exactly 7 days long. If not, we will display a warning message and ask the user to select a valid date range
-    if travel_date_start is not None and travel_date_end is not None:
-        if (travel_date_end - travel_date_start).days != 6:
+        # Third check: Is the selected date range exactly 7 days long?
+        elif (travel_date_end - travel_date_start).days != 6:
             st.sidebar.warning("Please select a date range that is exactly 7 days long")
+
+        # If all checks are passed, show a success message.
         else:
             st.sidebar.success("You have selected a valid date range for your holiday")
+
 
     return starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end
 
