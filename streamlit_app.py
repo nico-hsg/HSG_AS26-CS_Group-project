@@ -876,11 +876,14 @@ def show_map(resorts, chances):
         # Get the probability
         if prediction is None or pd.isna(prediction["probability"]):
             color_circle = "grey"
+
         elif prediction["probability"] >= 0.7:
             color_circle = "green"
+
         elif prediction["probability"] >= 0.3:
             color_circle = "orange"
-        else:
+
+        elif prediction["probability"] < 0.3:
             color_circle = "red"
 
 
