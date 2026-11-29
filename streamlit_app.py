@@ -604,7 +604,8 @@ def check_starting_place(starting_place):
         return [], "The location search is currently unavailable."
 
     # Keep only results with a public transport stop ID.
-    station_success = None
+    
+    station_sucess = 2
     
     vorschlaege = []
 
@@ -742,6 +743,7 @@ def show_sidebar():
     )
 
     # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
+    check_starting_place(starting_place):
     if starting_place is not None: 
         if station_success == 1:
             st.sidebar.success("We have found a valid starting location for your trip.")
