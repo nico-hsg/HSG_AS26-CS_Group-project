@@ -582,11 +582,15 @@ def predict_resorts(model, resorts, start_date, end_date):
 # =============================================================================
 
 def check_starting_place(starting_place):
-    # Leerzeichen am Anfang und Ende entfernen.
+    """
+    Find matching public transport stops for the entered place.
+    Return (suggestions, message): a list of stops with IDs and names,
+    plus an empty message on success or an error message if the search fails.
+    """
+    # Remove leading and trailing spaces.
     starting_place = starting_place.strip()
 
-    if starting_place == "": # Dieser Code kann laut Noah gelöscht werden, er hat diese Funtion bereits bei seinem Teil eingebaut
-        return [], "Bitte einen Ort oder Bahnhof eingeben."
+
 
     url = "https://transport.opendata.ch/v1/locations"
     parameter = {
@@ -600,9 +604,9 @@ def check_starting_place(starting_place):
         daten = antwort.json()
 
     except requests.exceptions.RequestException:
-        return [], "Die Ortssuche ist momentan nicht verfügbar."
+        return [], "The location search is currently unavailable."
 
-    # Nur Treffer mit einer Haltestellen-ID verwenden.
+    # Keep only results with a public transport stop ID.
     vorschlaege = []
 
     for station in daten["stations"]:
@@ -611,8 +615,8 @@ def check_starting_place(starting_place):
 
     if not vorschlaege:
         return [], (
-            "Keinen passenden Ort gefunden. Bitte die Schreibweise "
-            "prüfen oder einen nahegelegenen Bahnhof eingeben."
+            "No matching place found. Please check the spelling "
+            "or enter a nearby train station."
         )
 
     return vorschlaege, ""
@@ -630,11 +634,11 @@ def travel_time_minutes(starting_place, resort):
     """
     destination_stop = resort["transport_stop"]
 
-    # Ohne Zielhaltestelle können wir keine Verbindung abfragen.
+    # A connection cannot be requested without a destination stop.
     if pd.isna(destination_stop) or destination_stop == "":
         return None
 
-    # Verbindung vom Startort zur Zielhaltestelle des Skigebiets abfragen.
+    # Request a connection from the starting place to the resort stop.
     url = "https://transport.opendata.ch/v1/connections"
     parameter  = {
         "from": starting_place,
@@ -644,16 +648,16 @@ def travel_time_minutes(starting_place, resort):
     }
 
 
-    # Anfrage senden; nach spätestens 15 Sekunden ohne Antwort abbrechen.
+    # Send the request with a 15-second connection and read timeout.
     try:
         antwort = requests.get(url, params=parameter, timeout=15)
         antwort.raise_for_status()
 
     except requests.exceptions.RequestException:
-        # Reisezeit unbekannt, wenn die Abfrage fehlschlägt.
+        # The travel time is unknown if the request fails.
         return None
 
-    # Die Antwort als Python-Daten einlesen.
+    # Read the JSON response as Python data.
     daten = antwort.json()
     verbindungen = daten["connections"]
     if not verbindungen:
@@ -674,6 +678,8 @@ def school_holidays(canton):
     Input:    canton code, e.g. "ZH"
     Website:  The "use school holidays" helper in the sidebar.
     Returns:  a list of (start_date, end_date)
+    Note:     canton is the school canton, not a destination canton.
+              An empty list means no results or a failed API request.
     """
     # TODO [JAN | Task 8]
     # Hint:      OpenHolidays API ("/SchoolHolidays"). Sportferien are often missing, so the user
@@ -714,7 +720,7 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     """
     filtered = resorts.copy()
 
-    # Nur Skigebiete aus den ausgewählten Kantonen behalten.
+    # Keep only resorts in the selected cantons.
     if possible_cantons:
         filtered = filtered[filtered["canton"].isin(possible_cantons)]
     
@@ -737,22 +743,22 @@ def rank_resorts(resorts, chances):
     Website:  The ranked list below the map (only when holiday dates are set).
     Returns:  the resorts table sorted by chance, best first
     """
-    # chances enthält die Vorhersagen für eine Woche (Montag bis Sonntag).
+    # chances contains the predictions for one week (Monday to Sunday).
     columns = ["resort_id", "week_start", "week_end", "probability"]
     chances_table = pd.DataFrame(chances, columns=columns)
 
-    # 1. Skigebiete und Vorhersagen über ihre ID verbinden.
+    # 1. Match resorts with their predictions using the resort ID.
     ranked = resorts.merge(chances_table, on="resort_id")
 
-    # 2. Gebiete ohne Vorhersage oder zugeordnete Messstation weglassen.
+    # 2. Exclude resorts without a prediction or an assigned measurement station.
     ranked = ranked.dropna(subset=["probability"])
     if "station_code" in ranked.columns:
         ranked = ranked.dropna(subset=["station_code"])
 
-    # 3. Nach Wahrscheinlichkeit sortieren: höchste zuerst.
+    # 3. Sort by probability, highest first.
     ranked = ranked.sort_values("probability", ascending=False)
 
-    # 4. Zeilennummern neu setzen und die Rangliste zurückgeben.
+    # 4. Reset the row index and return the ranking.
     ranked = ranked.reset_index(drop=True)
     return ranked
 
