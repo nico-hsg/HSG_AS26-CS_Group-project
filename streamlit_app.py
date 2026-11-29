@@ -788,17 +788,15 @@ def show_sidebar():
     
     
     # The user selects the start and end date of the holiday in one date range field. This code is made by AI and checked by Noah
+    st.session_state.setdefault("holiday_range", ())
+
     holiday_dates = st.sidebar.date_input(
-        label="Holiday dates",
-        format="DD.MM.YYYY")
+    label="Holiday dates",
+    key="holiday_range",
+    format="DD.MM.YYYY")
 
     # Only assign the dates once the user has selected both dates.
-    # Keep the original variable names.
-    if (isinstance(holiday_dates, (tuple, list))
-        and len(holiday_dates) == 2
-        and holiday_dates[0] is not None
-        and holiday_dates[1] is not None):
-
+    if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
         travel_date_start = holiday_dates[0]
         travel_date_end = holiday_dates[1]
     else:
