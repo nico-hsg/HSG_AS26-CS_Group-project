@@ -762,14 +762,6 @@ def show_sidebar():
                 "Please try again later."
             )
 
-    
-
-    # Input of the cantons in which the user possibly wants to travel.
-    # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
-    possible_cantons = st.sidebar.multiselect(
-        "Preferred cantons for your holiday (optional)",
-        sorted(load_resorts()["canton"].unique())
-    )
 
     # Maximum time (in minutes) the user wants to travel from the given starting location to the disered destination
     max_travelminutes = st.sidebar.slider(
@@ -777,6 +769,13 @@ def show_sidebar():
         min_value=30,
         max_value=300, # Should this be incresed later on? talk to jan
         step=15
+    )
+
+    # Input of the cantons in which the user possibly wants to travel.
+    # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
+    possible_cantons = st.sidebar.multiselect(
+        "Preferred cantons for your holiday (optional)",
+        sorted(load_resorts()["canton"].unique())
     )
 
     # The timespan in which the user's holiday takes place consists of the start and end date. The selection of these dates is coded in the following
@@ -1176,7 +1175,7 @@ if page == "🎿 Holidayplanner":
 
     st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
 
-    starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
+    starting_place, max_travelminutes, possible_cantons, travel_date_start, travel_date_end = show_sidebar()
 
     resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
