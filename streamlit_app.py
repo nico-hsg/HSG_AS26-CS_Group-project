@@ -1193,15 +1193,89 @@ if page == "🎿 Holidayplanner":
 
     st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
 
+    # Get the user's choices from the sidebar, and store them in variables for later use
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
-    resorts = link_stations_to_resorts(load_resorts(), load_stations())
+    # Load relevant data
+    stations = load_stations()
+    resorts = load_resorts()
 
+    # Link the resorts to stations
+    resorts = link_stations_to_resorts(resorts, load_stations)
+
+    # Load snow measurements 
+    relevant_station_codes = resorts["station_code"].dropna().unique()
+
+    snow_data_list = []
+
+    progress_bar = st.progress(0)
+
+    for i, station_code in enumerate(relevant_station_codes):
+
+        station_snow = load_snow_depth(
+            station_code,
+            "2015-01-01",
+            "2026-04-30"
+        )
+
+        if station_snow is not None and not station_snow.empty:
+            snow_data_list.append(station_snow)
+
+        progress_bar.progress((i + 1) / len(relevant_station_codes))
+
+    progress_bar.empty()
+
+    # Create good-week labels
+    if len(snow_data_list) == 0:
+        st.error("No snow measurement data could be loaded.")
+        st.stop()
+
+    snow_data = pd.concat(snow_data_list, ignore_index=True)
+
+    labels = label_good_weeks(snow_data)
+
+    if labels.empty or labels["good_week"].notna().sum() == 0:
+        st.error("There is not enough valid snow data to train the model.")
+        st.stop()
+
+    # Train the machine learning model
+    model = train_model(labels, stations)
+
+    # Apply the user's filter
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
-    # Select relevant columns
-    relevant_data = filtered_resorts[
-    [
+    # Calculate chances for the selected holiday week
+    chances = None
+
+    if travel_date_start is not None and travel_date_end is not None:
+
+        if (
+            (travel_date_end - travel_date_start).days == 6
+            and travel_date_start.month in SEASON_MONTHS
+            and travel_date_end.month in SEASON_MONTHS
+        ):
+
+            chances = predict_resorts(
+                model,
+                filtered_resorts,
+                travel_date_start,
+                travel_date_end
+            )
+
+        else:
+            st.warning(
+                "Please select exactly 7 days within the ski season (December to April)."
+            )
+
+
+  # Display the results
+    st.write(
+        f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
+    )
+
+    show_map(filtered_resorts, chances)
+
+    relevant_columns = [
         "name",
         "canton",
         "base_altitude_m",
@@ -1209,13 +1283,27 @@ if page == "🎿 Holidayplanner":
         "piste_km_total",
         "lifts"
     ]
-]
 
-    st.write(f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters.")
+    st.dataframe(filtered_resorts[relevant_columns])
 
-    show_map(filtered_resorts, chances)
+    # Show ranking if holiday dates are selected
+    if chances is not None:
 
-    st.dataframe(relevant_data)
+        ranked_resorts = rank_resorts(filtered_resorts, chances)
+
+        st.subheader("Ranking of ski resorts")
+
+        if ranked_resorts.empty:
+            st.info("No predictions are available for the selected resorts.")
+
+        else:
+            st.dataframe(
+                ranked_resorts[
+                    ["name", "canton", "probability"]
+                ],
+                hide_index=True
+            )
+
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
 if page == "📊 About our model":
     results = load_model_results()
