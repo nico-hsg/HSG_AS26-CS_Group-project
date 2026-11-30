@@ -1195,11 +1195,7 @@ if page == "🎿 Holidayplanner":
 
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
-    # Load all weather stations, coded by AI, as a test
-    stations = load_stations()
 
-    # Link the weather stations to the ski resorts
-    resorts = link_stations_to_resorts(load_resorts(), stations)
 
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
