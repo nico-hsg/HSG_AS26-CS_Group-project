@@ -1195,7 +1195,7 @@ if page == "🎿 Holidayplanner":
 
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
-
+    resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
@@ -1216,7 +1216,6 @@ if page == "🎿 Holidayplanner":
     show_map(filtered_resorts, chances)
 
     st.dataframe(relevant_data)
-
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
 if page == "📊 About our model":
     results = load_model_results()
