@@ -1201,7 +1201,7 @@ if page == "🎿 Holidayplanner":
     resorts = load_resorts()
 
     # Link the resorts to stations
-    resorts = link_stations_to_resorts(resorts, load_stations)
+    resorts = link_stations_to_resorts(resorts, stations)
 
     # Load snow measurements 
     relevant_station_codes = resorts["station_code"].dropna().unique()
