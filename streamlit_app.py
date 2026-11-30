@@ -1195,10 +1195,6 @@ if page == "🎿 Holidayplanner":
 
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
-    # Load all weather stations
-    stations = load_stations()
-
-   
     # Load all weather stations, coded by AI, as a test
     stations = load_stations()
 
