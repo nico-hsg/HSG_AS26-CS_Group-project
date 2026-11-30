@@ -1301,7 +1301,14 @@ if page == "🎿 Holidayplanner":
                 ranked_resorts[
                     ["name", "canton", "probability"]
                 ],
-                hide_index=True
+                hide_index=True,
+                # Percent display: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+                # Show the chance as a percentage (0.37 -> 37%), with a clear column name.
+                column_config={
+                    "probability": st.column_config.NumberColumn(
+                        "Chance of a good ski week", format="percent"
+                    )
+                },
             )
 
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
