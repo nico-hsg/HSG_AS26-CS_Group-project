@@ -357,8 +357,9 @@ def load_resorts():
                 piste_km_total, piste_km_blue, piste_km_red, piste_km_black, lifts, source, transport_stop
     Note:       The list was collected with AI help from web sources and swisstopo (see GENAI_LOG.md).
                 The resorts' own figures are used as they are (official piste km and lift counts).
-                The km per colour come from Snowtrex or skiresort.info (see source) and can add up to
-                less than piste_km_total (Davos 214 of 300, Laax 176 of 224, Andermatt 168 of 180).
+                The km per colour come from Snowtrex or skiresort.info (see source). Where they did not
+                add up to piste_km_total, their shares were scaled to it (8 resorts, noted in source),
+                so blue + red + black always equals piste_km_total.
     Stable:     Any later version keeps all these columns and only adds new ones. Colour columns can be
                 empty; piste_km_total is always the official figure.
     """

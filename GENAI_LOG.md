@@ -38,6 +38,7 @@ the declaration in the code say so.
 | 28.11.2026 | Fabio | Claude Code (Claude Opus 5.5) | Find out why the Holidayplanner crashed on my computer, and fix the download | `read_meteoswiss_csv()` in `data.py` (already cited in the code) | Tested the fix |
 | 30.11.2026 | Nico | Claude Code (Claude Opus 5.5) | Fill the missing piste km by colour (blue, red, black) in `resorts.csv` for the 15 resorts without them | The colour figures from Snowtrex and skiresort.info, a source added to each row, and the note in the load_resorts docstring | Spotted the gaps, checked the numbers against the official totals and reviewed the diff |
 | 30.11.2026 | Fabio | Claude Code (Claude Opus 5.5) | Find out why every click on the Holidayplanner takes about 40 seconds, and fix it | The diagnosis (the good-week labels were calculated again on every click) and `get_labels()`, a cached helper around `label_good_weeks()` (cited in the code) | Chose the cache over the other options (labels from the CSV, rewriting `label_good_weeks()`), and tested that the labels stay identical and the second click is instant |
+| 30.11.2026 | Nico | Claude Code (Claude Opus 5.5) | Make the km per colour add up to the official total for the 8 resorts where they did not | The scaling (each source's colour shares applied to the official total, rounded so the sum is exact) and the updated notes in `resorts.csv` and the load_resorts docstring | Decided that the colours must add up to the total, and checked the result |
 | | | | | | |
 
 ## Reflection (for the video)
