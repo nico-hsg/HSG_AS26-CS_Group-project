@@ -645,6 +645,9 @@ def travel_time_minutes(starting_place, resort):
         "transportations[]": ["train", "bus"],
         "limit": 1,
     }
+# Outlook (not part of this version): show matching public transport stops as the user
+# starts typing a location, and let them select the intended stop from the suggestions.
+# Use the selected stop's ID for travel-time requests to avoid ambiguous place names.
 
 
     # Send the request with a 15-second connection and read timeout.
@@ -893,7 +896,7 @@ def show_map(resorts, chances):
         fill = True # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
         ).add_to(map)
 
-    map_data = st_folium(map, width=None, height=400) # This code ensures the width and height of the map when displayed later on
+    map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
     return None 
 
@@ -1286,30 +1289,6 @@ if page == "🎿 Holidayplanner":
 
     show_map(filtered_resorts, chances)
 
-    # So that users understand the colours and the difference of the size of each circle we have a map legend (CODED BY AI, Noah 30. 11)
-    st.subheader("Map legend")
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    with col1:
-        st.markdown("🟢 **High chance**")
-        st.caption("70% or higher")
-
-    with col2:
-        st.markdown("🟠 **Medium chance**")
-        st.caption("30% to 70%")
-
-    with col3:
-        st.markdown("🔴 **Low chance**")
-        st.caption("Below 30%")
-
-    with col4:
-        st.markdown("⚪ **No prediction**")
-        st.caption("No prediction available")
-
-    st.caption("⭕ The size of each circle represents the total piste length (km) of the ski resort. Larger circles mean more piste kilometres.")
-
-    # Need to change the displayed name of each columns
     relevant_columns = [
         "name",
         "canton",
@@ -1319,7 +1298,7 @@ if page == "🎿 Holidayplanner":
         "lifts"
     ]
 
-    st.dataframe(filtered_resorts[relevant_columns]) 
+    st.dataframe(filtered_resorts[relevant_columns])
 
     # Show ranking if holiday dates are selected
     if chances is not None:
