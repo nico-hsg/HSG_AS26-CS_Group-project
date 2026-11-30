@@ -27,6 +27,8 @@ from io import StringIO
 # link_stations_to_resorts():
 #   Nico chose the linking rule. The assistant proposed and explained a column-based version
 #   segment by segment; Nico then wrote the function himself.
+#   Small fix: the STATION_OVERRIDES exception (Arosa Lenzerheide uses station ARO) was suggested by
+#   the assistant at Fabio's request; the linking rule itself is unchanged.
 # load_weather():
 #   Written by the assistant at Nico's request (time budget); Nico reviewed and tested it.
 # resorts.csv (read by load_resorts()):
@@ -212,6 +214,10 @@ def download_snow_file(url):
 MAX_STATION_DISTANCE_KM = 15
 MAX_STATION_BELOW_BASE_M = 200
 
+# Exceptions where the nearest station is in another valley and does not speak for the resort.
+# Small fix, suggested by the assistant (Claude Code, Claude Opus 5.5) at Fabio's request (see GENAI_LOG.md).
+STATION_OVERRIDES = {"Arosa Lenzerheide": "ARO"}  # Alvaneu (ALV) is closer but lies in the Albula valley
+
 KM_PER_LAT = 111  # km per degree of latitude (north-south)
 KM_PER_LON = 76  # km per degree of longitude at Swiss latitudes (east-west)
 
@@ -391,6 +397,11 @@ def link_stations_to_resorts(resorts, stations):
     station_codes = []
 
     for _, resort in resorts.iterrows():  # Iterating over all rows on the resorts table.
+        # Exception first: a resort in STATION_OVERRIDES always gets its fixed station (small AI-suggested fix, see above).
+        if resort["name"] in STATION_OVERRIDES:
+            station_codes.append(STATION_OVERRIDES[resort["name"]])
+            continue
+
         candidates = stations.copy()  # Fresh copy of all stations for this resort.
 
         # Distance from this resort to every station (whole column at once).
