@@ -36,6 +36,7 @@ the declaration in the code say so.
 | 28.11.2026 | Fabio | Claude Code (Claude Opus 5.5) | Small fixes from the review: improve the wording of my Home text, the canton list from `resorts.csv`, a cache for the travel times | Improved wording of my Home text, the new canton list, the cache line | Wrote the content of the Home text myself, chose which fixes to do now, tested them in the app, and told Noah and Jan |
 | 28.11.2026 | Fabio | Claude Code (Claude Opus 5.5) | Remove admin text from finished code, and rewrite the README for the graders | The cleaned-up comments and the new README | Decided which TODOs stay until the others are finished, and checked the README against the app |
 | 28.11.2026 | Fabio | Claude Code (Claude Opus 5.5) | Find out why the Holidayplanner crashed on my computer, and fix the download | `read_meteoswiss_csv()` in `data.py` (already cited in the code) | Tested the fix |
+| 30.11.2026 | Nico | Claude Code (Claude Opus 5.5) | Fill the missing piste km by colour (blue, red, black) in `resorts.csv` for the 15 resorts without them | The colour figures from Snowtrex and skiresort.info, a source added to each row, and the note in the load_resorts docstring | Spotted the gaps, checked the numbers against the official totals and reviewed the diff |
 | | | | | | |
 
 ## Reflection (for the video)
