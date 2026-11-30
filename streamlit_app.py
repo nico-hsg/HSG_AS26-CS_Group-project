@@ -1189,6 +1189,12 @@ if page == "🏠 Home":
         "5. Read **About our model** to see how we calculate the chance and how good it is."
     )
 
+# Label cache: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+@st.cache_data  # Remember the labels, so they are only calculated once instead of on every click
+def get_labels(snow_data):
+    """Good-week labels for the loaded snow data (label_good_weeks takes about 40 s, so we cache it)."""
+    return label_good_weeks(snow_data)
+
 # Here we code the highly important holidayplaner as our main service
 if page == "🎿 Holidayplanner":
 
@@ -1235,7 +1241,7 @@ if page == "🎿 Holidayplanner":
 
     snow_data = pd.concat(snow_data_list, ignore_index=True)
 
-    labels = label_good_weeks(snow_data)
+    labels = get_labels(snow_data)  # cached: only slow on the first visit
 
     if labels.empty or labels["good_week"].notna().sum() == 0:
         st.error("There is not enough valid snow data to train the model.")
