@@ -1198,10 +1198,22 @@ if page == "🎿 Holidayplanner":
     # Load all weather stations
     stations = load_stations()
 
-    # Load historical snow depth data for all stations
+   
+    # Load all weather stations, coded by AI, as a test
+    stations = load_stations()
+
+    # Link the weather stations to the ski resorts
+    resorts = link_stations_to_resorts(load_resorts(), stations)
+
+    # Get only the stations that are linked to a ski resort
+    relevant_station_codes = resorts["station_code"].dropna().unique()
+
+    # Load historical snow depth data only for relevant stations
     snow_data = []
 
-    for station_code in stations["station_code"]:
+    progress_bar = st.progress(0)
+
+    for i, station_code in enumerate(relevant_station_codes):
         station_snow = load_snow_depth(
             station_code,
             "2015-01-01",
@@ -1210,16 +1222,18 @@ if page == "🎿 Holidayplanner":
 
         snow_data.append(station_snow)
 
-    # Combine the snow data from all stations into one table
+        progress_bar.progress((i + 1) / len(relevant_station_codes))
+
+    # Combine the snow data into one table
     snow_data = pd.concat(snow_data, ignore_index=True)
+
+    progress_bar.empty()
 
     # Create the good-week labels
     labels = label_good_weeks(snow_data)
 
     # Train the Random Forest model
     model = train_model(labels, stations)
-
-    resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
