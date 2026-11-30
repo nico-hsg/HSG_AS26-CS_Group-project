@@ -640,6 +640,8 @@ def travel_time_minutes(starting_place, resort):
     parameter  = {
         "from": starting_place,
         "to": destination_stop,
+        "date": pd.Timestamp.now().strftime("%Y-%m-%d"),
+        "time": "12.00",
         "transportations[]": ["train", "bus"],
         "limit": 1,
     }
