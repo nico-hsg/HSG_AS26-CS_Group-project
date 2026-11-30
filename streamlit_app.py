@@ -1295,7 +1295,7 @@ if page == "🎿 Holidayplanner":
 
     with col2:
         st.markdown("🟠 **Medium chance**")
-        st.caption("30% to below 70%")
+        st.caption("30% to 70%")
 
     with col3:
         st.markdown("🔴 **Low chance**")
