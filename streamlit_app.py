@@ -891,7 +891,7 @@ def show_map(resorts, chances):
         fill = True # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
         ).add_to(map)
 
-    map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
+    map_data = st_folium(map, width=None, height=400) # This code ensures the width and height of the map when displayed later on
 
     return None 
 
