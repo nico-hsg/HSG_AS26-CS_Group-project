@@ -1195,7 +1195,7 @@ if page == "🎿 Holidayplanner":
 
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
-        # Load all weather stations
+    # Load all weather stations
     stations = load_stations()
 
     # Load historical snow depth data for all stations
@@ -1219,10 +1219,20 @@ if page == "🎿 Holidayplanner":
     # Train the Random Forest model
     model = train_model(labels, stations)
 
-
     resorts = link_stations_to_resorts(load_resorts(), load_stations())
 
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
+
+    # Calculate the probabilities for the filtered resorts
+    if travel_date_start is not None and travel_date_end is not None:
+        chances = predict_resorts(
+            model,
+            filtered_resorts,
+            travel_date_start,
+            travel_date_end
+        )
+    else:
+        chances = None
 
     # Select relevant columns
     relevant_data = filtered_resorts[
