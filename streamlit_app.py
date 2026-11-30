@@ -618,6 +618,7 @@ def check_starting_place(starting_place):
     return vorschlaege, station_success
 
 
+# Cache line: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
 # Remember each answer for one hour, so the travel filter does not ask the transport API again
 # for all resorts every time the user changes another filter.
 @st.cache_data(ttl=3600)
@@ -780,6 +781,7 @@ def show_sidebar():
 
     # Input of the cantons in which the user possibly wants to travel.
     # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
+    # Canton options read from resorts.csv (replaces the hand-typed list): written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
     possible_cantons = st.sidebar.multiselect(
         "Preferred cantons for your holiday (optional)",
         sorted(load_resorts()["canton"].unique()),
@@ -1166,6 +1168,7 @@ if page == "🏠 Home":
         "Enjoy Skiing in Switzerland by optimizing the planning of your trip."
     )
 
+    # Home text ("The problem" and "How to use"): content written by Fabio, wording improved by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
     # The problem our app solves (Requirement 1), stated on the first page every user sees.
     st.header("The problem")
     st.write(
