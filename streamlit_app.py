@@ -1284,6 +1284,29 @@ if page == "🎿 Holidayplanner":
 
     show_map(filtered_resorts, chances)
 
+    # So that users understand the colours and the difference of the size of each circle we have a map legend (CODED BY AI, Noah 30. 11)
+    st.subheader("Map legend")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        st.markdown("🟢 **High chance**")
+        st.caption("70% or higher")
+
+    with col2:
+        st.markdown("🟠 **Medium chance**")
+        st.caption("30% to below 70%")
+
+    with col3:
+        st.markdown("🔴 **Low chance**")
+        st.caption("Below 30%")
+
+    with col4:
+        st.markdown("⚪ **No prediction**")
+        st.caption("No prediction available")
+
+    st.caption("⭕ The size of each circle represents the total piste length (km) of the ski resort. Larger circles mean more piste kilometres.")
+
     # Need to change the displayed name of each columns
     relevant_columns = [
         "name",
