@@ -1284,6 +1284,7 @@ if page == "🎿 Holidayplanner":
 
     show_map(filtered_resorts, chances)
 
+    # Need to change the displayed name of each columns
     relevant_columns = [
         "name",
         "canton",
@@ -1293,7 +1294,7 @@ if page == "🎿 Holidayplanner":
         "lifts"
     ]
 
-    st.dataframe(filtered_resorts[relevant_columns])
+    st.dataframe(filtered_resorts[relevant_columns]) 
 
     # Show ranking if holiday dates are selected
     if chances is not None:
