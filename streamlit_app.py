@@ -1506,7 +1506,7 @@ if page == "🏠 Home":
     )
 
 
-# Here we code the highly important holidayplaner as our main service
+# Here we use the show_holidayplanner function to display the map, relevant data, graphs and so
 if page == "🎿 Holidayplanner":
     show_holidayplanner()
 
