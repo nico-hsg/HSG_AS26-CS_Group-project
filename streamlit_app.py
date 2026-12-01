@@ -900,38 +900,28 @@ def show_map(resorts, chances):
 
     return None 
 
-
-
-
-def show_resort_card(resort_chosen):
-    """
-    Goal:     The facts of the clicked resort.
-    Input:    one resort
-    Website:  The card below the map: piste km, lifts, altitudes, slopes by color, station,
-              travel time, and the button "Check the snow for your holiday".
-    Returns:  nothing
-    """
-    # TODO [NOAH | Task 11]
-    # Hint:      st.metric for the numbers, a plotly bar for blue / red / black km.
-    #            st.session_state remembers the clicked resort between clicks.
-    # Done when: every resort shows its card, and resorts without a station show a warning.
-    pass
-
-    # This first section of the code has been done with help from a explanation from Streamlit
-    if "resort_chosen" not in st.session_state:
-            st.session_state.resort_chosen = None
-
-    st.session_state.resort_chosen = resort 
-    if st.session_state.resort_chosen is not None:
-        show_resort_card(st.session_state.resort_chosen)
     
-
-    
-def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
+def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
     """
-    Goal:     Show the resort details and the snow forecast for the selected holiday week.
-    Website:  Resort information, model chance, historical average and snow depth chart.
-    Returns:  nothing
+    Goal:
+        Display the selected ski resort's information and estimate the chance
+        of a good ski week for the selected holiday dates.
+
+    Input:
+        resort:      The selected ski resort and its information.
+        chance:      The probability of a good ski week predicted by our model.
+        average:     The historical average probability of a good ski week.
+        snow_depth:  Historical daily snow depth measurements from MeteoSwiss.
+        start_date:  The first day of the selected holiday week.
+
+    Website:
+        Shows the resort's total piste kilometres, number of lifts, altitude,
+        piste distribution, model probability and historical average.
+        Also displays a line chart comparing the average snow depth of the
+        selected holiday week across previous years.
+
+    Returns:
+        Nothing. The function displays the information directly in Streamlit.
     """
 
     # Show general information about the ski resort.
@@ -1473,14 +1463,12 @@ if chances is not None and not filtered_resorts.empty:
             travel_date_start.year
         )
 
-    show_snow_check(
+    show_resort_snow_check(
         selected_resort,
         selected_chance,
         selected_average,
         snow_data,
-        travel_date_start,
-        travel_date_end
-    )
+        travel_date_start)
 
     relevant_columns = [
         "name",
