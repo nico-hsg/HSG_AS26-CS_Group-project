@@ -993,22 +993,31 @@ def show_map(resorts, chances, selected_resort_name=None):
     folium_static(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
     # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed and adjusted by Noah. See GENAI_LOG.md.
-    st.markdown("""
-    **Map legend:**
+    st.subheader("Map legend")
 
-    🟢 Green: High snow probability (70% or higher)
+    col1, col2, col3, col4, col5 = st.columns(5)
 
-    🟠 Orange: Medium snow probability (30% to 70%)
+    with col1:
+        st.markdown("🟢 **High chance**")
+        st.caption("70% or higher")
 
-    🔴 Red: Low snow probability (below 30%)
+    with col2:
+        st.markdown("🟠 **Medium chance**")
+        st.caption("30% to below 70%")
 
-    ⚪ Grey: No prediction available
+    with col3:
+        st.markdown("🔴 **Low chance**")
+        st.caption("Below 30%")
 
-    🔵 Blue: Selected ski resort
+    with col4:
+        st.markdown("⚪ **No prediction**")
+        st.caption("No prediction available")
 
-    Circle size: Total piste kilometres
-    """)
+    with col5:
+        st.markdown("🔵 **Selected resort**")
+        st.caption("Currently selected ski resort")
 
+    st.caption("⭕ The size of each circle represents the total piste length (km) of the ski resort. Larger circles mean more piste kilometres.")
     return None 
 
     
