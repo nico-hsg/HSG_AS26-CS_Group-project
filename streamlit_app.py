@@ -757,6 +757,55 @@ def rank_resorts(resorts, chances):
 # =============================================================================
 
 
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 5: WHAT THE USER SEES (Noah)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+
+# How AI was used, per function:
+# show_sidebar():
+#   ChatGPT suggested suitable Streamlit functions for the filters and explained
+#   how to use help texts. Noah implemented these parts himself. ChatGPT created
+#   the station input validation and the travel date input, which Noah reviewed.
+#   Noah implemented the travel date validation himself, and ChatGPT reviewed it.
+
+# show_map():
+#   ChatGPT recommended and created the Folium map and the initial map setup.
+#   Noah reviewed the code and adjusted the zoom level. ChatGPT also implemented
+#   the swisstopo map tiles, which Noah checked.
+#
+#   ChatGPT created the loop and connected the machine learning predictions
+#   to the map. Noah reviewed this connection and implemented the circle
+#   sizes and colours himself. ChatGPT hereby helped with the connection
+#   between the ski resort selection and the color changing to blue.
+#   Noah reviewed and checked the suggested code.
+#
+#   ChatGPT recommended the Folium CircleMarker function and created an
+#   initial version. Noah connected the circle sizes and colours to his
+#   code, while ChatGPT implemented the black circle borders.
+
+#   ChatGPT also created the map legend explaining the snow probability
+#   colours, the selected resort colour and the circle sizes.
+#   Noah reviewed and checked the legend.
+
+# show_resort_snow_check():
+#   ChatGPT created the entire first version of this function.
+#   Noah reviewed the code, corrected several errors, adjusted the content,
+#   and removed unwanted elements.
+
+# show_holidayplanner():
+#   ChatGPT supervised the restructuring of the Holidayplanner code from an
+#   inline code block into a separate function. ChatGPT checked that the
+#   restructuring was successful, that no code was lost, and that the
+#   indentation was correct.
+#
+#   ChatGPT also implemented some parts of this code (primarily related to show_resort_snow_check()).
+#   Noah wrote the remaining code himself, using feedback and suggestions
+#   from ChatGPT.
+# =============================================================================
+
+
 def show_sidebar():
     """
     Goal:     The optional filters on the left side.
@@ -776,7 +825,7 @@ def show_sidebar():
     starting_place = None
     max_travelminutes = None
 
-    # Only ask for a starting station and travel time if the user wants this filter
+    # Only ask for a starting station and travel time if the user wants the public transport travel time filter
     if use_travel_filter:
 
         starting_place = st.sidebar.text_input(
@@ -807,9 +856,7 @@ def show_sidebar():
             elif station_success == 2:
                 st.sidebar.error("The station search is currently unavailable. Please try again later.")
 
-
-    # Input of the cantons in which the user possibly wants to travel.
-    # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
+    
     # Canton options read from resorts.csv (replaces the hand-typed list): written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
     possible_cantons = st.sidebar.multiselect(
         "Preferred cantons for your holiday (optional)",
@@ -818,7 +865,7 @@ def show_sidebar():
 
     
     
-    # The user selects the start and end date of the holiday in one date range field. This code is made by AI and checked by Noah
+    # The user selects the start and end date of the holiday in one date range field: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     st.session_state.setdefault("holiday_range", ())
 
     holiday_dates = st.sidebar.date_input(
@@ -826,7 +873,7 @@ def show_sidebar():
     key="holiday_range",
     format="DD.MM.YYYY")
 
-    # Only assign the dates once the user has selected both dates.
+    # Only assign the dates once the user has selected both dates: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
         travel_date_start = holiday_dates[0]
         travel_date_end = holiday_dates[1]
@@ -860,7 +907,7 @@ def show_sidebar():
 
 
 
-def show_map(resorts, chances):
+def show_map(resorts, chances, selected_resort_name=None):
     """
     Goal:     The map of Switzerland with one dot per resort.
     Input:    the (filtered) resorts, and their chances if holiday dates are set
@@ -872,31 +919,34 @@ def show_map(resorts, chances):
     #            Bigger dot = more piste km, grey = no station, traffic light colors with dates.
     # Done when: clicking a dot opens that resort's card below the map.
     
+
+    # Map creation and swisstopo tiles: initially created by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     map = folium.Map(
-        location=[46.8, 8.2],
-        zoom_start=8,
+        location=[46.8, 8.2],       # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
+        zoom_start=8,               # This zoom level ensures the appropiate zoom of the map when loaded
         tiles=None)
 
-    folium.TileLayer(
+    folium.TileLayer(               # Here we make sure that the map is based on swisstopos map
         tiles="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
         attr="© swisstopo",
         name="swisstopo",
         overlay=False,
         control=False
-    ).add_to(map) # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
+    ).add_to(map) 
 
+
+    # Resort loop and machine learning prediction connection: created by ChatGPT (OpenAI), model GPT-6; reviewed by Noah. Circle sizes and colours were implemented by Noah. See GENAI_LOG.md.
     for index, resort in resorts.iterrows():
     
         # Calculation of the radius of the circle, so that users can directly see the size of the resorts on the map
         map_radius = resort["piste_km_total"] / 10
     
-        # This code ensures that the radius of the circle is not to big or to small, to ensure readability
+        # This code ensures that the radius of the circle is not to big or to small, to ensure the overview of the map
         if map_radius > 20:
             map_radius = 20
-        elif map_radius < 7:
-            map_radius = 7 
+        elif map_radius < 10:
+            map_radius = 10 
 
-        # To ensure greater overview, the colour of the circle should be based on the probability of a good week. The following code ensures that the colour is green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability
         # Find the prediction directly in the ML output
         prediction = None
 
@@ -909,8 +959,12 @@ def show_map(resorts, chances):
                 None
             )
 
-        # Change the color of the cirlces on the map depending on each resorts' snow probability
-        if prediction is None or pd.isna(prediction["probability"]):
+        # To ensure greater overview, the colour of the circle should be based on the probability of a good week. 
+        # Green for a high probability, orange for a medium probability, red for a low probability, grey for no given probability and blue if the resort is selected.
+        if resort["name"] == selected_resort_name:
+            color_circle = "blue"
+
+        elif prediction is None or pd.isna(prediction["probability"]):
             color_circle = "grey"
 
         elif prediction["probability"] >= 0.7:
@@ -919,10 +973,12 @@ def show_map(resorts, chances):
         elif prediction["probability"] >= 0.3:
             color_circle = "orange"
 
-        elif prediction["probability"] < 0.3:
+        else:
             color_circle = "red"
 
 
+    # CircleMarker: recommended and initially created by ChatGPT (OpenAI), model GPT-6. Noah connected the circle sizes and colours; ChatGPT implemented the black borders. See GENAI_LOG.md.
+    # This CircleMaker creates the circles for each skiresorts at it's actual position on the map
         folium.CircleMarker(
         location=[resort["lat"], resort["lon"]], # Based on the latitude and longitude of the resorts (given by the data code), the circles are placed on the map
         radius = map_radius,
@@ -935,6 +991,17 @@ def show_map(resorts, chances):
         ).add_to(map)
 
     map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
+
+    # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    st.markdown("""
+    **Map legend:**
+    - 🟢 Green: High snow probability (70% or higher)
+    - 🟠 Orange: Medium snow probability (30% to 70%)
+    - 🔴 Red: Low snow probability (below 30%)
+    - ⚪ Grey: No prediction available
+    - 🔵 Blue: Selected ski resort
+    - Circle size: Total piste kilometres
+    """)
 
     return None 
 
@@ -961,6 +1028,8 @@ def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
     Returns:
         Nothing. The function displays the information directly in Streamlit.
     """
+
+    # Resort snow check: first version created by ChatGPT (OpenAI), model GPT-6; reviewed and revised by Noah, who corrected errors, adjusted the content, and removed unwanted elements. See GENAI_LOG.md.
 
     # Show general information about the ski resort.
     st.subheader(f"Information about {resort['name']}")
@@ -1131,7 +1200,7 @@ def show_holidayplanner():
 
     st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
 
-    # Get the user's choices from the sidebar, and store them in variables for later use
+    # With the previously defined show_sidebar function we store the user's filter in these variables, which we use later on
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
     # Load relevant data
@@ -1146,8 +1215,10 @@ def show_holidayplanner():
 
     snow_data_list = []
 
+    # Creation of the progress bar, so that the user's see that the programm is working and did not freeze
     progress_bar = st.progress(0)
 
+     # Snow data loading loop: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     for i, station_code in enumerate(relevant_station_codes):
 
         station_snow = load_snow_depth(
@@ -1163,7 +1234,7 @@ def show_holidayplanner():
 
     progress_bar.empty()
 
-    # Create good-week labels
+    # Create good-week labels. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     if len(snow_data_list) == 0:
         st.error("No snow measurement data could be loaded.")
         st.stop()
@@ -1182,7 +1253,7 @@ def show_holidayplanner():
     # Apply the user's filter
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
-    # Calculate chances for the selected holiday week
+    # Calculate chances for the selected holiday week. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     chances = None
 
     if travel_date_start is not None and travel_date_end is not None:
@@ -1201,12 +1272,17 @@ def show_holidayplanner():
             )
 
 
-  # Display the results
+  # Display the amount of resorts that match the filters out of all resorts in our data
     st.write(
         f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
     )
 
-    show_map(filtered_resorts, chances)
+    # Create a placeholder for the map, so it can be displayed above the resort selection.
+    # The following connection between the selection of a skiresort and the colour changing to blue has been written by ChatGPT (OpenAI), 
+    # model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    map_placeholder = st.empty()
+
+    selected_resort_name = None
 
     # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
     if chances is not None and not filtered_resorts.empty:
@@ -1256,7 +1332,9 @@ def show_holidayplanner():
             travel_date_start
         )
 
-
+    # Display the map, even if no resort has been selected.
+    with map_placeholder:
+        show_map(filtered_resorts, chances, selected_resort_name)
 
     # Create one table with all resort information.
     if chances is not None:
@@ -1265,10 +1343,10 @@ def show_holidayplanner():
         table_resorts = filtered_resorts.copy()
         table_resorts["probability"] = None
 
-    # Select and rename the columns for the table.
+    # Select for the table
     display_table = table_resorts[
         ["name", "probability", "canton", "piste_km_total", "lifts"]
-    ].rename(columns={
+    ].rename(columns={              # As the original names of the columns in the raw data are not "nice", we need to rename them in the following
         "name": "Ski resort",
         "probability": "Snow probability",
         "canton": "Canton",
