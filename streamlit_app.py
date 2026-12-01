@@ -738,13 +738,26 @@ def rank_resorts(resorts, chances):
 # =============================================================================
 # Tool and model: ChatGPT (OpenAI), model GPT-6.
 # Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
-#
+
 # How AI was used, per function:
 # show_sidebar():
 #   ChatGPT suggested suitable Streamlit functions for the filters and explained
 #   how to use help texts. Noah implemented these parts himself. ChatGPT created
 #   the station input validation and the travel date input, which Noah reviewed.
 #   Noah implemented the travel date validation himself, and ChatGPT reviewed it.
+
+# show_map():
+#   ChatGPT recommended and created the Folium map and the initial map setup.
+#   Noah reviewed the code and adjusted the zoom level. ChatGPT also implemented
+#   the swisstopo map tiles, which Noah checked.
+#
+#   ChatGPT created the loop and connected the machine learning predictions
+#   to the map. Noah reviewed this connection and implemented the circle
+#   sizes and colours himself.
+#
+#   ChatGPT recommended the Folium CircleMarker function and created an
+#   initial version. Noah connected the circle sizes and colours to his
+#   code, while ChatGPT implemented the black circle borders.
 # =============================================================================
 
 
@@ -861,31 +874,34 @@ def show_map(resorts, chances):
     #            Bigger dot = more piste km, grey = no station, traffic light colors with dates.
     # Done when: clicking a dot opens that resort's card below the map.
     
+
+    # Map creation and swisstopo tiles: initially created by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     map = folium.Map(
-        location=[46.8, 8.2],
-        zoom_start=8,
+        location=[46.8, 8.2],       # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
+        zoom_start=8,               # This zoom level ensures the appropiate zoom of the map when loaded
         tiles=None)
 
-    folium.TileLayer(
+    folium.TileLayer(               # Here we make sure that the map is based on swisstopos map
         tiles="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
         attr="© swisstopo",
         name="swisstopo",
         overlay=False,
         control=False
-    ).add_to(map) # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
+    ).add_to(map) 
 
+
+    # Resort loop and machine learning prediction connection: created by ChatGPT (OpenAI), model GPT-6; reviewed by Noah. Circle sizes and colours were implemented by Noah. See GENAI_LOG.md.
     for index, resort in resorts.iterrows():
     
         # Calculation of the radius of the circle, so that users can directly see the size of the resorts on the map
         map_radius = resort["piste_km_total"] / 10
     
-        # This code ensures that the radius of the circle is not to big or to small, to ensure readability
+        # This code ensures that the radius of the circle is not to big or to small, to ensure the overview of the map
         if map_radius > 20:
             map_radius = 20
         elif map_radius < 10:
             map_radius = 10 
 
-        # To ensure greater overview, the colour of the circle should be based on the probability of a good week. The following code ensures that the colour is green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability
         # Find the prediction directly in the ML output
         prediction = None
 
@@ -898,7 +914,8 @@ def show_map(resorts, chances):
                 None
             )
 
-        # Change the color of the cirlces on the map depending on each resorts' snow probability
+        # To ensure greater overview, the colour of the circle should be based on the probability of a good week. 
+        # Green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability.
         if prediction is None or pd.isna(prediction["probability"]):
             color_circle = "grey"
 
@@ -911,7 +928,8 @@ def show_map(resorts, chances):
         elif prediction["probability"] < 0.3:
             color_circle = "red"
 
-
+    # CircleMarker: recommended and initially created by ChatGPT (OpenAI), model GPT-6. Noah connected the circle sizes and colours; ChatGPT implemented the black borders. See GENAI_LOG.md.
+    # This CircleMaker creates the circles for each skiresorts at it's actual position on the map
         folium.CircleMarker(
         location=[resort["lat"], resort["lon"]], # Based on the latitude and longitude of the resorts (given by the data code), the circles are placed on the map
         radius = map_radius,
