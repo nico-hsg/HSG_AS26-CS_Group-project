@@ -752,7 +752,7 @@ def show_sidebar():
     starting_place = None
     max_travelminutes = None
 
-    # Only ask for a starting station and travel time if the user wants this filter
+    # Only ask for a starting station and travel time if the user wants the public transport travel time filter
     if use_travel_filter:
 
         starting_place = st.sidebar.text_input(
@@ -783,9 +783,7 @@ def show_sidebar():
             elif station_success == 2:
                 st.sidebar.error("The station search is currently unavailable. Please try again later.")
 
-
-    # Input of the cantons in which the user possibly wants to travel.
-    # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
+    
     # Canton options read from resorts.csv (replaces the hand-typed list): written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
     possible_cantons = st.sidebar.multiselect(
         "Preferred cantons for your holiday (optional)",
