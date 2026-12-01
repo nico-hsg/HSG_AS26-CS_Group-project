@@ -1080,6 +1080,178 @@ def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
         )
 
 
+# Label cache: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+@st.cache_data  # Remember the labels, so they are only calculated once instead of on every click
+def get_labels(snow_data):
+    """Good-week labels for the loaded snow data (label_good_weeks takes about 40 s, so we cache it)."""
+    return label_good_weeks(snow_data)
+
+
+
+def show_holidayplanner():
+    st.title("🎿 Holidayplanner")
+
+    st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
+
+    # Get the user's choices from the sidebar, and store them in variables for later use
+    starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
+
+    # Load relevant data
+    stations = load_stations()
+    resorts = load_resorts()
+
+    # Link the resorts to stations
+    resorts = link_stations_to_resorts(resorts, stations)
+
+    # Load snow measurements 
+    relevant_station_codes = resorts["station_code"].dropna().unique()
+
+    snow_data_list = []
+
+    progress_bar = st.progress(0)
+
+    for i, station_code in enumerate(relevant_station_codes):
+
+        station_snow = load_snow_depth(
+            station_code,
+            "2015-01-01",
+            "2026-04-30"
+        )
+
+        if station_snow is not None and not station_snow.empty:
+            snow_data_list.append(station_snow)
+
+        progress_bar.progress((i + 1) / len(relevant_station_codes))
+
+    progress_bar.empty()
+
+    # Create good-week labels
+    if len(snow_data_list) == 0:
+        st.error("No snow measurement data could be loaded.")
+        st.stop()
+
+    snow_data = pd.concat(snow_data_list, ignore_index=True)
+
+    labels = get_labels(snow_data)  # cached: only slow on the first visit
+
+    if labels.empty or labels["good_week"].notna().sum() == 0:
+        st.error("There is not enough valid snow data to train the model.")
+        st.stop()
+
+    # Train the machine learning model
+    model = train_model(labels, stations)
+
+    # Apply the user's filter
+    filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
+
+    # Calculate chances for the selected holiday week
+    chances = None
+
+    if travel_date_start is not None and travel_date_end is not None:
+
+        if (
+            (travel_date_end - travel_date_start).days == 6
+            and travel_date_start.month in SEASON_MONTHS
+            and travel_date_end.month in SEASON_MONTHS
+        ):
+
+            chances = predict_resorts(
+                model,
+                filtered_resorts,
+                travel_date_start,
+                travel_date_end
+            )
+
+
+  # Display the results
+    st.write(
+        f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
+    )
+
+    show_map(filtered_resorts, chances)
+
+    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
+    if chances is not None and not filtered_resorts.empty:
+        st.subheader("Check the snow for one resort")
+
+        selected_resort_name = st.selectbox(
+            "Choose a ski resort",
+            filtered_resorts["name"].tolist()
+        )
+
+        selected_resort = filtered_resorts[
+            filtered_resorts["name"] == selected_resort_name
+        ].iloc[0]
+
+        # Find this resort's prediction and calculate its historical comparison.
+        selected_prediction = next(
+            (
+                item for item in chances
+                if item["resort_id"] == selected_resort["resort_id"]
+            ),
+            None
+        )
+
+        selected_chance = (
+            None if selected_prediction is None
+            else selected_prediction["probability"]
+        )
+
+        selected_station = selected_resort["station_code"]
+
+        if pd.isna(selected_station):
+            selected_average = None
+        else:
+            selected_average = historical_average(
+                labels,
+                selected_station,
+                travel_date_start.month,
+                travel_date_start.day,
+                travel_date_start.year
+            )
+
+        show_resort_snow_check(
+            selected_resort,
+            selected_chance,
+            selected_average,
+            snow_data,
+            travel_date_start
+        )
+
+
+
+    # Create one table with all resort information.
+    if chances is not None:
+        table_resorts = rank_resorts(filtered_resorts, chances)
+    else:
+        table_resorts = filtered_resorts.copy()
+        table_resorts["probability"] = None
+
+    # Select and rename the columns for the table.
+    display_table = table_resorts[
+        ["name", "probability", "canton", "piste_km_total", "lifts"]
+    ].rename(columns={
+        "name": "Ski resort",
+        "probability": "Snow probability",
+        "canton": "Canton",
+        "piste_km_total": "Total piste km",
+        "lifts": "Number of lifts"
+    })
+
+    # Display the table without row numbers.
+    st.dataframe(
+        display_table,
+        hide_index=True,
+        column_config={
+            "Snow probability": st.column_config.NumberColumn(
+                "Snow probability",
+                format="percent"
+            )
+        }
+    )
+
+
+
 
 # =============================================================================
 # AI USAGE DECLARATION - SECTION 5: THE TWO "ABOUT" TABS (Fabio)
@@ -1333,176 +1505,10 @@ if page == "🏠 Home":
         "5. Read **About our model** to see how we calculate the chance and how good it is."
     )
 
-# Label cache: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
-@st.cache_data  # Remember the labels, so they are only calculated once instead of on every click
-def get_labels(snow_data):
-    """Good-week labels for the loaded snow data (label_good_weeks takes about 40 s, so we cache it)."""
-    return label_good_weeks(snow_data)
 
 # Here we code the highly important holidayplaner as our main service
 if page == "🎿 Holidayplanner":
-
-    st.title("🎿 Holidayplanner")
-
-    st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
-
-    # Get the user's choices from the sidebar, and store them in variables for later use
-    starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
-
-    # Load relevant data
-    stations = load_stations()
-    resorts = load_resorts()
-
-    # Link the resorts to stations
-    resorts = link_stations_to_resorts(resorts, stations)
-
-    # Load snow measurements 
-    relevant_station_codes = resorts["station_code"].dropna().unique()
-
-    snow_data_list = []
-
-    progress_bar = st.progress(0)
-
-    for i, station_code in enumerate(relevant_station_codes):
-
-        station_snow = load_snow_depth(
-            station_code,
-            "2015-01-01",
-            "2026-04-30"
-        )
-
-        if station_snow is not None and not station_snow.empty:
-            snow_data_list.append(station_snow)
-
-        progress_bar.progress((i + 1) / len(relevant_station_codes))
-
-    progress_bar.empty()
-
-    # Create good-week labels
-    if len(snow_data_list) == 0:
-        st.error("No snow measurement data could be loaded.")
-        st.stop()
-
-    snow_data = pd.concat(snow_data_list, ignore_index=True)
-
-    labels = get_labels(snow_data)  # cached: only slow on the first visit
-
-    if labels.empty or labels["good_week"].notna().sum() == 0:
-        st.error("There is not enough valid snow data to train the model.")
-        st.stop()
-
-    # Train the machine learning model
-    model = train_model(labels, stations)
-
-    # Apply the user's filter
-    filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
-
-    # Calculate chances for the selected holiday week
-    chances = None
-
-    if travel_date_start is not None and travel_date_end is not None:
-
-        if (
-            (travel_date_end - travel_date_start).days == 6
-            and travel_date_start.month in SEASON_MONTHS
-            and travel_date_end.month in SEASON_MONTHS
-        ):
-
-            chances = predict_resorts(
-                model,
-                filtered_resorts,
-                travel_date_start,
-                travel_date_end
-            )
-
-
-  # Display the results
-    st.write(
-        f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
-    )
-
-    show_map(filtered_resorts, chances)
-
-    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
-    if chances is not None and not filtered_resorts.empty:
-        st.subheader("Check the snow for one resort")
-
-        selected_resort_name = st.selectbox(
-            "Choose a ski resort",
-            filtered_resorts["name"].tolist()
-        )
-
-        selected_resort = filtered_resorts[
-            filtered_resorts["name"] == selected_resort_name
-        ].iloc[0]
-
-        # Find this resort's prediction and calculate its historical comparison.
-        selected_prediction = next(
-            (
-                item for item in chances
-                if item["resort_id"] == selected_resort["resort_id"]
-            ),
-            None
-        )
-
-        selected_chance = (
-            None if selected_prediction is None
-            else selected_prediction["probability"]
-        )
-
-        selected_station = selected_resort["station_code"]
-
-        if pd.isna(selected_station):
-            selected_average = None
-        else:
-            selected_average = historical_average(
-                labels,
-                selected_station,
-                travel_date_start.month,
-                travel_date_start.day,
-                travel_date_start.year
-            )
-
-        show_resort_snow_check(
-            selected_resort,
-            selected_chance,
-            selected_average,
-            snow_data,
-            travel_date_start
-        )
-
-
-
-    # Create one table with all resort information.
-    if chances is not None:
-        table_resorts = rank_resorts(filtered_resorts, chances)
-    else:
-        table_resorts = filtered_resorts.copy()
-        table_resorts["probability"] = None
-
-    # Select and rename the columns for the table.
-    display_table = table_resorts[
-        ["name", "probability", "canton", "piste_km_total", "lifts"]
-    ].rename(columns={
-        "name": "Ski resort",
-        "probability": "Snow probability",
-        "canton": "Canton",
-        "piste_km_total": "Total piste km",
-        "lifts": "Number of lifts"
-    })
-
-    # Display the table without row numbers.
-    st.dataframe(
-        display_table,
-        hide_index=True,
-        column_config={
-            "Snow probability": st.column_config.NumberColumn(
-                "Snow probability",
-                format="percent"
-            )
-        }
-    )
-
+    show_holidayplanner()
 
 
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
