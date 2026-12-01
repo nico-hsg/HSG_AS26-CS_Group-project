@@ -733,6 +733,21 @@ def rank_resorts(resorts, chances):
 # =============================================================================
 
 
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 5: WHAT THE USER SEES (Noah)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# show_sidebar():
+#   ChatGPT suggested suitable Streamlit functions for the filters and explained
+#   how to use help texts. Noah implemented these parts himself. ChatGPT created
+#   the station input validation and the travel date input, which Noah reviewed.
+#   Noah implemented the travel date validation himself, and ChatGPT reviewed it.
+# =============================================================================
+
+
 def show_sidebar():
     """
     Goal:     The optional filters on the left side.
@@ -1105,7 +1120,7 @@ def show_holidayplanner():
 
     st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
 
-    # Get the user's choices from the sidebar, and store them in variables for later use
+    # With the previously defined show_sidebar function we store the user's filter in these variables, which we use later on
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
 
     # Load relevant data
