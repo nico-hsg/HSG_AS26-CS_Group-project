@@ -1303,7 +1303,7 @@ def show_holidayplanner():
         st.subheader("Analyze a specifc resort more precisely")
 
         selected_resort_name = st.selectbox(
-            "Choose a ski resort",
+            "Choose a ski resort for the more detailed view (the table below may help)",
             filtered_resorts["name"].tolist(),
             index=None,
             placeholder="Select a ski resort"
