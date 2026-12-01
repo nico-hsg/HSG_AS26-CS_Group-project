@@ -885,7 +885,7 @@ def show_map(resorts, chances):
                 None
             )
 
-        # Get the probability
+        # Change the color of the cirlces on the map depending on each resorts' snow probability
         if prediction is None or pd.isna(prediction["probability"]):
             color_circle = "grey"
 
@@ -903,9 +903,11 @@ def show_map(resorts, chances):
         location=[resort["lat"], resort["lon"]], # Based on the latitude and longitude of the resorts (given by the data code), the circles are placed on the map
         radius = map_radius,
         popup = resort["name"], # This code displays the name of the resort when clicking on it's circle on the map
-        color = color_circle,
-        fill = True, # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
-        fill_opacity = 1.0
+        color="black",             # Black border around the circle ensure greater visibility
+        weight=2,                  # Border thickness
+        fill=True,                 # We want to fill the cirlces with color
+        fill_color=color_circle,   # The fill color depens on the probability of the snow prediciton (see code block above)
+        fill_opacity=1.0    
         ).add_to(map)
 
     map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
