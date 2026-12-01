@@ -807,7 +807,7 @@ def show_sidebar():
 
     
     
-    # The user selects the start and end date of the holiday in one date range field. This code is made by AI and checked by Noah
+    # The user selects the start and end date of the holiday in one date range field: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     st.session_state.setdefault("holiday_range", ())
 
     holiday_dates = st.sidebar.date_input(
@@ -815,7 +815,7 @@ def show_sidebar():
     key="holiday_range",
     format="DD.MM.YYYY")
 
-    # Only assign the dates once the user has selected both dates.
+    # Only assign the dates once the user has selected both dates: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
         travel_date_start = holiday_dates[0]
         travel_date_end = holiday_dates[1]
