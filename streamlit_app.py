@@ -763,6 +763,16 @@ def rank_resorts(resorts, chances):
 #   ChatGPT created the entire first version of this function.
 #   Noah reviewed the code, corrected several errors, adjusted the content,
 #   and removed unwanted elements.
+
+# show_holidayplanner():
+#   ChatGPT supervised the restructuring of the Holidayplanner code from an
+#   inline code block into a separate function. ChatGPT checked that the
+#   restructuring was successful, that no code was lost, and that the
+#   indentation was correct.
+#
+#   ChatGPT also implemented some parts of this code (primarily related to show_resort_snow_check()).
+#   Noah wrote the remaining code himself, using feedback and suggestions
+#   from ChatGPT.
 # =============================================================================
 
 
@@ -1160,8 +1170,10 @@ def show_holidayplanner():
 
     snow_data_list = []
 
+    # Creation of the progress bar, so that the user's see that the programm is working and did not freeze
     progress_bar = st.progress(0)
 
+     # Snow data loading loop: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     for i, station_code in enumerate(relevant_station_codes):
 
         station_snow = load_snow_depth(
@@ -1177,7 +1189,7 @@ def show_holidayplanner():
 
     progress_bar.empty()
 
-    # Create good-week labels
+    # Create good-week labels. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     if len(snow_data_list) == 0:
         st.error("No snow measurement data could be loaded.")
         st.stop()
@@ -1196,7 +1208,7 @@ def show_holidayplanner():
     # Apply the user's filter
     filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
 
-    # Calculate chances for the selected holiday week
+    # Calculate chances for the selected holiday week. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     chances = None
 
     if travel_date_start is not None and travel_date_end is not None:
@@ -1215,14 +1227,15 @@ def show_holidayplanner():
             )
 
 
-  # Display the results
+  # Display the amount of resorts that match the filters out of all resorts in our data
     st.write(
         f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
     )
 
+    # Here we simply call up the map function
     show_map(filtered_resorts, chances)
 
-    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
+    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected. Created by ChatGPT (OpenAI), model GPT-6; reviewed and revised by Noah
     if chances is not None and not filtered_resorts.empty:
         st.subheader("Check the snow for one resort")
 
@@ -1262,6 +1275,7 @@ def show_holidayplanner():
                 travel_date_start.year
             )
 
+        # Here we call up the function based on the variables we adjusted above 
         show_resort_snow_check(
             selected_resort,
             selected_chance,
@@ -1279,10 +1293,10 @@ def show_holidayplanner():
         table_resorts = filtered_resorts.copy()
         table_resorts["probability"] = None
 
-    # Select and rename the columns for the table.
+    # Select for the table
     display_table = table_resorts[
         ["name", "probability", "canton", "piste_km_total", "lifts"]
-    ].rename(columns={
+    ].rename(columns={              # As the original names of the columns in the raw data are not "nice", we need to rename them in the following
         "name": "Ski resort",
         "probability": "Snow probability",
         "canton": "Canton",
