@@ -1267,7 +1267,7 @@ def show_holidayplanner():
     selected_resort_name = None
     # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
     if chances is not None and not filtered_resorts.empty:
-        st.subheader("Check the snow for one resort")
+        st.subheader("Analyze a specifc resort more precisely")
 
         selected_resort_name = st.selectbox(
             "Choose a ski resort",
@@ -1339,6 +1339,7 @@ def show_holidayplanner():
     })
 
     # Display the table without row numbers.
+    st.subheader("See data for all resorts matching your filters below")
     st.dataframe(
         display_table,
         hide_index=True,
