@@ -927,27 +927,68 @@ def show_resort_card(resort_chosen):
     
 
     
-
-def show_snow_check(resort, chance, average, snow_depth):
+def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
     """
-    Goal:     The answer to the user's question for their dates.
-    Input:    the resort, the chance, the historical average, the snow depth per day
-    Website:  The snow check: date input, a 0 to 100% bar with the chance and the historical
-              average, the expected snow depth chart with the 50 cm line, and "About this forecast".
+    Goal:     Show the resort details and the snow forecast for the selected holiday week.
+    Website:  Resort information, model chance, historical average and snow depth chart.
     Returns:  nothing
     """
-    # TODO [NOAH | Task 11]
-    # Hint:      Only allow dates from December to April, and say so in a friendly way.
-    # Done when: the user sees the chance bar, the historical average and the snow depth chart with the 50 cm line.
-        # Check whether this resort has a measurement station and a model prediction.
+
+    # Show general information about the ski resort.
+    st.subheader(f"Information about {resort['name']}")
+
+    column_1, column_2, column_3 = st.columns(3)
+
+    column_1.metric("Total piste km", f"{resort['piste_km_total']:.1f} km")
+    column_2.metric("Number of lifts", resort["lifts"])
+    column_3.metric(
+        "Altitude",
+        f"{resort['base_altitude_m']}–{resort['summit_altitude_m']} m"
+    )
+
+    # Show piste kilometres by difficulty.
+    piste_column_1, piste_column_2, piste_column_3 = st.columns(3)
+
+    piste_column_1.metric("Blue pistes", f"{resort['piste_km_blue']:.1f} km")
+    piste_column_2.metric("Red pistes", f"{resort['piste_km_red']:.1f} km")
+    piste_column_3.metric("Black pistes", f"{resort['piste_km_black']:.1f} km")
+
+    piste_figure = go.Figure()
+
+    piste_figure.add_trace(go.Bar(
+        x=["Blue", "Red", "Black"],
+        y=[
+            resort["piste_km_blue"],
+            resort["piste_km_red"],
+            resort["piste_km_black"]
+        ],
+        marker_color=["blue", "red", "black"],
+        showlegend=False
+    ))
+
+    piste_figure.update_layout(
+        title="Piste kilometres by difficulty",
+        xaxis_title="Piste difficulty",
+        yaxis_title="Kilometres"
+    )
+
+    st.plotly_chart(piste_figure, use_container_width=True)
+
+    # Check whether this resort has a measurement station and a model prediction.
     station_code = resort.get("station_code")
 
     if pd.isna(station_code):
-        st.info("No snow measurement station is assigned to this resort, so no forecast is available.")
+        st.info(
+            "No snow measurement station is assigned to this resort, "
+            "so no forecast is available."
+        )
         return
 
     if chance is None or pd.isna(chance):
-        st.info("No prediction is available for this resort because its station was not used to train the model.")
+        st.info(
+            "No prediction is available for this resort because its station "
+            "was not used to train the model."
+        )
         return
 
     # Show the model chance and the historical average next to each other.
@@ -970,14 +1011,19 @@ def show_snow_check(resort, chance, average, snow_depth):
         snow_depth["station_code"] == station_code
     ].copy()
 
-    station_data["date"] = pd.to_datetime(station_data["date"], errors="coerce")
+    station_data["date"] = pd.to_datetime(
+        station_data["date"], errors="coerce"
+    )
     station_data = station_data.dropna(subset=["date"])
 
-    # Compare the selected holiday dates with the same calendar dates in earlier years.
+    # Compare the selected holiday dates with the same dates in earlier years.
     historical_years = sorted(
-        year for year in station_data["date"].dt.year.unique()
-        if year < start_date.year
-    )
+        [
+            year for year in station_data["date"].dt.year.unique()
+            if year < start_date.year
+        ],
+        reverse=True
+    )[:5]
 
     figure = go.Figure()
 
@@ -987,13 +1033,14 @@ def show_snow_check(resort, chance, average, snow_depth):
             month=start_date.month,
             day=start_date.day
         )
+
         historical_dates = pd.date_range(
             historical_start,
             periods=GOOD_WEEK_DAYS,
             freq="D"
         )
 
-        # Keep one value for each day, including missing days as gaps in the chart.
+        # Keep one value for each day, including missing days as gaps.
         daily_snow = (
             station_data[station_data["date"].isin(historical_dates)]
             .drop_duplicates(subset=["date"])
@@ -1016,10 +1063,12 @@ def show_snow_check(resort, chance, average, snow_depth):
         annotation_text=f"Good snow threshold: {GOOD_SNOW_CM} cm"
     )
 
-    # Use the selected holiday dates as the labels on the horizontal axis.
+    # Use the selected holiday dates as labels on the horizontal axis.
     date_labels = [
         day.strftime("%d %b")
-        for day in pd.date_range(start_date, periods=GOOD_WEEK_DAYS, freq="D")
+        for day in pd.date_range(
+            start_date, periods=GOOD_WEEK_DAYS, freq="D"
+        )
     ]
 
     figure.update_layout(
@@ -1047,6 +1096,7 @@ def show_snow_check(resort, chance, average, snow_depth):
         f"The historical average shows how often a good ski week occurred at this station "
         f"around these dates in earlier years. The forecast is a probability, not a guarantee."
     )
+
 
 
 # =============================================================================
@@ -1388,60 +1438,61 @@ if page == "🎿 Holidayplanner":
                 "Please select exactly 7 days within the ski season (December to April)."
             )
 
-        # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
-    if chances is not None and not filtered_resorts.empty:
-        st.session_state["snow_check_start"] = travel_date_start
-        st.session_state["snow_check_end"] = travel_date_end
-
-        st.subheader("Check the snow for one resort")
-        selected_resort_name = st.selectbox(
-            "Choose a ski resort",
-            filtered_resorts["name"].tolist()
-        )
-
-        selected_resort = filtered_resorts[
-            filtered_resorts["name"] == selected_resort_name
-        ].iloc[0]
-
-        # Find this resort's prediction and calculate its historical comparison.
-        selected_prediction = next(
-            (
-                item for item in chances
-                if item["resort_id"] == selected_resort["resort_id"]
-            ),
-            None
-        )
-
-        selected_chance = (
-            None if selected_prediction is None
-            else selected_prediction["probability"]
-        )
-
-        selected_station = selected_resort["station_code"]
-        if pd.isna(selected_station):
-            selected_average = None
-        else:
-            selected_average = historical_average(
-                labels,
-                selected_station,
-                travel_date_start.month,
-                travel_date_start.day,
-                travel_date_start.year
-            )
-
-        show_snow_check(
-            selected_resort,
-            selected_chance,
-            selected_average,
-            snow_data
-        )
-
   # Display the results
     st.write(
         f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
     )
 
     show_map(filtered_resorts, chances)
+
+ # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
+if chances is not None and not filtered_resorts.empty:
+    st.subheader("Check the snow for one resort")
+
+    selected_resort_name = st.selectbox(
+        "Choose a ski resort",
+        filtered_resorts["name"].tolist()
+    )
+
+    selected_resort = filtered_resorts[
+        filtered_resorts["name"] == selected_resort_name
+    ].iloc[0]
+
+    # Find this resort's prediction and calculate its historical comparison.
+    selected_prediction = next(
+        (
+            item for item in chances
+            if item["resort_id"] == selected_resort["resort_id"]
+        ),
+        None
+    )
+
+    selected_chance = (
+        None if selected_prediction is None
+        else selected_prediction["probability"]
+    )
+
+    selected_station = selected_resort["station_code"]
+
+    if pd.isna(selected_station):
+        selected_average = None
+    else:
+        selected_average = historical_average(
+            labels,
+            selected_station,
+            travel_date_start.month,
+            travel_date_start.day,
+            travel_date_start.year
+        )
+
+    show_snow_check(
+        selected_resort,
+        selected_chance,
+        selected_average,
+        snow_data,
+        travel_date_start,
+        travel_date_end
+    )
 
     relevant_columns = [
         "name",
