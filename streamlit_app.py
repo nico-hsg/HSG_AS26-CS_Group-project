@@ -753,11 +753,17 @@ def rank_resorts(resorts, chances):
 #
 #   ChatGPT created the loop and connected the machine learning predictions
 #   to the map. Noah reviewed this connection and implemented the circle
-#   sizes and colours himself.
+#   sizes and colours himself. ChatGPT hereby helped with the connection
+#   between the ski resort selection and the color changing to blue.
+#   Noah reviewed and checked the suggested code.
 #
 #   ChatGPT recommended the Folium CircleMarker function and created an
 #   initial version. Noah connected the circle sizes and colours to his
 #   code, while ChatGPT implemented the black circle borders.
+
+#   ChatGPT also created the map legend explaining the snow probability
+#   colours, the selected resort colour and the circle sizes.
+#   Noah reviewed and checked the legend.
 
 # show_resort_snow_check():
 #   ChatGPT created the entire first version of this function.
@@ -877,7 +883,7 @@ def show_sidebar():
 
 
 
-def show_map(resorts, chances):
+def show_map(resorts, chances, selected_resort_name=None):
     """
     Goal:     The map of Switzerland with one dot per resort.
     Input:    the (filtered) resorts, and their chances if holiday dates are set
@@ -930,8 +936,11 @@ def show_map(resorts, chances):
             )
 
         # To ensure greater overview, the colour of the circle should be based on the probability of a good week. 
-        # Green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability.
-        if prediction is None or pd.isna(prediction["probability"]):
+        # Green for a high probability, orange for a medium probability, red for a low probability, grey for no given probability and blue if the resort is selected.
+        if resort["name"] == selected_resort_name:
+            color_circle = "blue"
+
+        elif prediction is None or pd.isna(prediction["probability"]):
             color_circle = "grey"
 
         elif prediction["probability"] >= 0.7:
@@ -940,8 +949,9 @@ def show_map(resorts, chances):
         elif prediction["probability"] >= 0.3:
             color_circle = "orange"
 
-        elif prediction["probability"] < 0.3:
+        else:
             color_circle = "red"
+
 
     # CircleMarker: recommended and initially created by ChatGPT (OpenAI), model GPT-6. Noah connected the circle sizes and colours; ChatGPT implemented the black borders. See GENAI_LOG.md.
     # This CircleMaker creates the circles for each skiresorts at it's actual position on the map
@@ -957,6 +967,17 @@ def show_map(resorts, chances):
         ).add_to(map)
 
     map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
+
+    # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    st.markdown("""
+    **Map legend:**
+    - 🟢 Green: High snow probability (70% or higher)
+    - 🟠 Orange: Medium snow probability (30% to 70%)
+    - 🔴 Red: Low snow probability (below 30%)
+    - ⚪ Grey: No prediction available
+    - 🔵 Blue: Selected ski resort
+    - Circle size: Total piste kilometres
+    """)
 
     return None 
 
@@ -1232,10 +1253,14 @@ def show_holidayplanner():
         f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
     )
 
-    # Here we simply call up the map function
-    show_map(filtered_resorts, chances)
+    # Create a placeholder for the map, so it can be displayed above the resort selection.
+    # The following connection between the selection of a skiresort and the colour changing to blue has been written by ChatGPT (OpenAI), 
+    # model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    map_placeholder = st.empty()
 
-    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected. Created by ChatGPT (OpenAI), model GPT-6; reviewed and revised by Noah
+    selected_resort_name = None
+
+    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
     if chances is not None and not filtered_resorts.empty:
         st.subheader("Check the snow for one resort")
 
@@ -1275,7 +1300,6 @@ def show_holidayplanner():
                 travel_date_start.year
             )
 
-        # Here we call up the function based on the variables we adjusted above 
         show_resort_snow_check(
             selected_resort,
             selected_chance,
@@ -1284,7 +1308,9 @@ def show_holidayplanner():
             travel_date_start
         )
 
-
+    # Display the map, even if no resort has been selected.
+    with map_placeholder:
+        show_map(filtered_resorts, chances, selected_resort_name)
 
     # Create one table with all resort information.
     if chances is not None:
