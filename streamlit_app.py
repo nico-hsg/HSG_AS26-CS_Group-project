@@ -31,7 +31,7 @@ from sklearn.pipeline import Pipeline
 import requests
 from data import load_stations, load_snow_depth, load_weather, load_resorts, link_stations_to_resorts
 import folium
-from streamlit_folium import st_folium 
+from streamlit_folium import folium_static
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
 
 
@@ -966,7 +966,7 @@ def show_map(resorts, chances, selected_resort_name=None):
         fill_opacity=1.0    
         ).add_to(map)
 
-    map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
+    folium_static(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
     # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed and adjusted by Noah. See GENAI_LOG.md.
     st.markdown("""
