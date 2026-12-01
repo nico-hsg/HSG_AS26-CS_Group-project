@@ -939,7 +939,114 @@ def show_snow_check(resort, chance, average, snow_depth):
     # TODO [NOAH | Task 11]
     # Hint:      Only allow dates from December to April, and say so in a friendly way.
     # Done when: the user sees the chance bar, the historical average and the snow depth chart with the 50 cm line.
-    pass
+        # Check whether this resort has a measurement station and a model prediction.
+    station_code = resort.get("station_code")
+
+    if pd.isna(station_code):
+        st.info("No snow measurement station is assigned to this resort, so no forecast is available.")
+        return
+
+    if chance is None or pd.isna(chance):
+        st.info("No prediction is available for this resort because its station was not used to train the model.")
+        return
+
+    # Show the model chance and the historical average next to each other.
+    st.subheader(f"Snow check for {resort['name']}")
+
+    chance_column, average_column = st.columns(2)
+
+    with chance_column:
+        st.metric("Chance of a good ski week", f"{chance:.0%}")
+        st.progress(float(chance))
+
+    with average_column:
+        if average is None or pd.isna(average):
+            st.metric("Historical average", "Not available")
+        else:
+            st.metric("Historical average", f"{average:.0%}")
+
+    # Select the daily snow measurements for this resort's station.
+    station_data = snow_depth[
+        snow_depth["station_code"] == station_code
+    ].copy()
+
+    station_data["date"] = pd.to_datetime(station_data["date"], errors="coerce")
+    station_data = station_data.dropna(subset=["date"])
+
+    # Compare the selected holiday dates with the same calendar dates in earlier years.
+    historical_years = sorted(
+        year for year in station_data["date"].dt.year.unique()
+        if year < start_date.year
+    )
+
+    figure = go.Figure()
+
+    for year in historical_years:
+        historical_start = pd.Timestamp(
+            year=int(year),
+            month=start_date.month,
+            day=start_date.day
+        )
+        historical_dates = pd.date_range(
+            historical_start,
+            periods=GOOD_WEEK_DAYS,
+            freq="D"
+        )
+
+        # Keep one value for each day, including missing days as gaps in the chart.
+        daily_snow = (
+            station_data[station_data["date"].isin(historical_dates)]
+            .drop_duplicates(subset=["date"])
+            .set_index("date")["snow_depth_cm"]
+            .reindex(historical_dates)
+        )
+
+        if daily_snow.notna().any():
+            figure.add_trace(go.Scatter(
+                x=list(range(1, GOOD_WEEK_DAYS + 1)),
+                y=daily_snow.tolist(),
+                mode="lines+markers",
+                name=str(year)
+            ))
+
+    # Add the minimum snow depth that defines a good ski week.
+    figure.add_hline(
+        y=GOOD_SNOW_CM,
+        line_dash="dash",
+        annotation_text=f"Good snow threshold: {GOOD_SNOW_CM} cm"
+    )
+
+    # Use the selected holiday dates as the labels on the horizontal axis.
+    date_labels = [
+        day.strftime("%d %b")
+        for day in pd.date_range(start_date, periods=GOOD_WEEK_DAYS, freq="D")
+    ]
+
+    figure.update_layout(
+        title="Daily snow depth in earlier years",
+        xaxis_title="Holiday week",
+        yaxis_title="Measured snow depth (cm)",
+        xaxis=dict(
+            tickmode="array",
+            tickvals=list(range(1, GOOD_WEEK_DAYS + 1)),
+            ticktext=date_labels
+        ),
+        legend_title="Year"
+    )
+
+    if figure.data:
+        st.plotly_chart(figure, use_container_width=True)
+    else:
+        st.info("There are no earlier snow measurements available for these dates.")
+
+    # Explain where the forecast comes from and what the probability means.
+    st.subheader("About this forecast")
+    st.write(
+        f"The chance is calculated by our Random Forest model using historical snow "
+        f"measurements from the weather station assigned to {resort['name']}. "
+        f"The historical average shows how often a good ski week occurred at this station "
+        f"around these dates in earlier years. The forecast is a probability, not a guarantee."
+    )
 
 
 # =============================================================================
@@ -1281,6 +1388,53 @@ if page == "🎿 Holidayplanner":
                 "Please select exactly 7 days within the ski season (December to April)."
             )
 
+        # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
+    if chances is not None and not filtered_resorts.empty:
+        st.session_state["snow_check_start"] = travel_date_start
+        st.session_state["snow_check_end"] = travel_date_end
+
+        st.subheader("Check the snow for one resort")
+        selected_resort_name = st.selectbox(
+            "Choose a ski resort",
+            filtered_resorts["name"].tolist()
+        )
+
+        selected_resort = filtered_resorts[
+            filtered_resorts["name"] == selected_resort_name
+        ].iloc[0]
+
+        # Find this resort's prediction and calculate its historical comparison.
+        selected_prediction = next(
+            (
+                item for item in chances
+                if item["resort_id"] == selected_resort["resort_id"]
+            ),
+            None
+        )
+
+        selected_chance = (
+            None if selected_prediction is None
+            else selected_prediction["probability"]
+        )
+
+        selected_station = selected_resort["station_code"]
+        if pd.isna(selected_station):
+            selected_average = None
+        else:
+            selected_average = historical_average(
+                labels,
+                selected_station,
+                travel_date_start.month,
+                travel_date_start.day,
+                travel_date_start.year
+            )
+
+        show_snow_check(
+            selected_resort,
+            selected_chance,
+            selected_average,
+            snow_data
+        )
 
   # Display the results
     st.write(
