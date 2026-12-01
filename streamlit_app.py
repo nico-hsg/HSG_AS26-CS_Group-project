@@ -869,8 +869,8 @@ def show_map(resorts, chances):
         # This code ensures that the radius of the circle is not to big or to small, to ensure readability
         if map_radius > 20:
             map_radius = 20
-        elif map_radius < 7:
-            map_radius = 7 
+        elif map_radius < 10:
+            map_radius = 10 
 
         # To ensure greater overview, the colour of the circle should be based on the probability of a good week. The following code ensures that the colour is green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability
         # Find the prediction directly in the ML output
