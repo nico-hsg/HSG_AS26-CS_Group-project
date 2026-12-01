@@ -31,7 +31,7 @@ from sklearn.pipeline import Pipeline
 import requests
 from data import load_stations, load_snow_depth, load_weather, load_resorts, link_stations_to_resorts
 import folium
-from streamlit_folium import st_folium 
+from streamlit_folium import folium_static
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
 
 
@@ -787,7 +787,7 @@ def rank_resorts(resorts, chances):
 
 #   ChatGPT also created the map legend explaining the snow probability
 #   colours, the selected resort colour and the circle sizes.
-#   Noah reviewed and checked the legend.
+#   Noah reviewed the legend and fixed an error.
 
 # show_resort_snow_check():
 #   ChatGPT created the entire first version of this function.
@@ -990,17 +990,23 @@ def show_map(resorts, chances, selected_resort_name=None):
         fill_opacity=1.0    
         ).add_to(map)
 
-    map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
+    folium_static(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
-    # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed and adjusted by Noah. See GENAI_LOG.md.
     st.markdown("""
     **Map legend:**
-    - 🟢 Green: High snow probability (70% or higher)
-    - 🟠 Orange: Medium snow probability (30% to 70%)
-    - 🔴 Red: Low snow probability (below 30%)
-    - ⚪ Grey: No prediction available
-    - 🔵 Blue: Selected ski resort
-    - Circle size: Total piste kilometres
+
+    🟢 Green: High snow probability (70% or higher)
+
+    🟠 Orange: Medium snow probability (30% to 70%)
+
+    🔴 Red: Low snow probability (below 30%)
+
+    ⚪ Grey: No prediction available
+
+    🔵 Blue: Selected ski resort
+
+    Circle size: Total piste kilometres
     """)
 
     return None 
@@ -1283,57 +1289,59 @@ def show_holidayplanner():
     map_placeholder = st.empty()
 
     selected_resort_name = None
-
     # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
     if chances is not None and not filtered_resorts.empty:
         st.subheader("Check the snow for one resort")
 
         selected_resort_name = st.selectbox(
             "Choose a ski resort",
-            filtered_resorts["name"].tolist()
+            filtered_resorts["name"].tolist(),
+            index=None,
+            placeholder="Select a ski resort"
         )
 
-        selected_resort = filtered_resorts[
-            filtered_resorts["name"] == selected_resort_name
-        ].iloc[0]
+        if selected_resort_name is not None:
+            selected_resort = filtered_resorts[
+                filtered_resorts["name"] == selected_resort_name
+            ].iloc[0]
 
-        # Find this resort's prediction and calculate its historical comparison.
-        selected_prediction = next(
-            (
-                item for item in chances
-                if item["resort_id"] == selected_resort["resort_id"]
-            ),
-            None
-        )
-
-        selected_chance = (
-            None if selected_prediction is None
-            else selected_prediction["probability"]
-        )
-
-        selected_station = selected_resort["station_code"]
-
-        if pd.isna(selected_station):
-            selected_average = None
-        else:
-            selected_average = historical_average(
-                labels,
-                selected_station,
-                travel_date_start.month,
-                travel_date_start.day,
-                travel_date_start.year
+            # Find this resort's prediction and calculate its historical comparison.
+            selected_prediction = next(
+                (
+                    item for item in chances
+                    if item["resort_id"] == selected_resort["resort_id"]
+                ),
+                None
             )
 
-        show_resort_snow_check(
-            selected_resort,
-            selected_chance,
-            selected_average,
-            snow_data,
-            travel_date_start
-        )
+            selected_chance = (
+                None if selected_prediction is None
+                else selected_prediction["probability"]
+            )
+
+            selected_station = selected_resort["station_code"]
+
+            if pd.isna(selected_station):
+                selected_average = None
+            else:
+                selected_average = historical_average(
+                    labels,
+                    selected_station,
+                    travel_date_start.month,
+                    travel_date_start.day,
+                    travel_date_start.year
+                )
+
+            show_resort_snow_check(
+                selected_resort,
+                selected_chance,
+                selected_average,
+                snow_data,
+                travel_date_start
+            )
 
     # Display the map, even if no resort has been selected.
-    with map_placeholder:
+    with map_placeholder.container():
         show_map(filtered_resorts, chances, selected_resort_name)
 
     # Create one table with all resort information.
