@@ -763,7 +763,7 @@ def rank_resorts(resorts, chances):
 
 #   ChatGPT also created the map legend explaining the snow probability
 #   colours, the selected resort colour and the circle sizes.
-#   Noah reviewed and checked the legend.
+#   Noah reviewed the legend and fixed an error.
 
 # show_resort_snow_check():
 #   ChatGPT created the entire first version of this function.
@@ -968,15 +968,21 @@ def show_map(resorts, chances, selected_resort_name=None):
 
     map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
-    # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed and adjusted by Noah. See GENAI_LOG.md.
     st.markdown("""
     **Map legend:**
-    - 🟢 Green: High snow probability (70% or higher)
-    - 🟠 Orange: Medium snow probability (30% to 70%)
-    - 🔴 Red: Low snow probability (below 30%)
-    - ⚪ Grey: No prediction available
-    - 🔵 Blue: Selected ski resort
-    - Circle size: Total piste kilometres
+
+    🟢 Green: High snow probability (70% or higher)
+
+    🟠 Orange: Medium snow probability (30% to 70%)
+
+    🔴 Red: Low snow probability (below 30%)
+
+    ⚪ Grey: No prediction available
+
+    🔵 Blue: Selected ski resort
+
+    Circle size: Total piste kilometres
     """)
 
     return None 
@@ -1309,7 +1315,7 @@ def show_holidayplanner():
         )
 
     # Display the map, even if no resort has been selected.
-    with map_placeholder:
+    with map_placeholder.container():
         show_map(filtered_resorts, chances, selected_resort_name)
 
     # Create one table with all resort information.
