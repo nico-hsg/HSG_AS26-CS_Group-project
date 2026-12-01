@@ -758,6 +758,11 @@ def rank_resorts(resorts, chances):
 #   ChatGPT recommended the Folium CircleMarker function and created an
 #   initial version. Noah connected the circle sizes and colours to his
 #   code, while ChatGPT implemented the black circle borders.
+
+# show_resort_snow_check():
+#   ChatGPT created the entire first version of this function.
+#   Noah reviewed the code, corrected several errors, adjusted the content,
+#   and removed unwanted elements.
 # =============================================================================
 
 
@@ -968,6 +973,8 @@ def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
     Returns:
         Nothing. The function displays the information directly in Streamlit.
     """
+
+    # Resort snow check: first version created by ChatGPT (OpenAI), model GPT-6; reviewed and revised by Noah, who corrected errors, adjusted the content, and removed unwanted elements. See GENAI_LOG.md.
 
     # Show general information about the ski resort.
     st.subheader(f"Information about {resort['name']}")
