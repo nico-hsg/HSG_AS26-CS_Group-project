@@ -6,7 +6,7 @@ the chance of a "good ski week" for their holiday dates. A good ski week means a
 measured snow depth on average over 7 days in a row at the station next to the resort. The chance comes from our
 own machine learning model, and we always compare it with the simple historical average.
 
-Run it:   streamlit run streamlit_app.py
+Run it:   python -m streamlit run streamlit_app.py   (full instructions in README.md)
 
 How this file is organised (top to bottom, in the order the app needs it):
 
@@ -16,14 +16,10 @@ How this file is organised (top to bottom, in the order the app needs it):
   Section 3  The machine learning model       Julian (+ Jan)
   Section 4  Location, travel, filters        Jan
   Section 5  What the user sees               Noah (+ Jan); the two About tabs: Fabio
-  Section 6  The page: putting it together    Fabio
+  Section 6  The page: putting it together    Noah (navigation) + Fabio (integration)
 
-Find your work: search this file for "TODO [YOURNAME" (for example "TODO [NICO").
-Each placeholder tells you the goal, which part of the website it builds, a short hint,
-and when it is done. HOW you write it is up to you.
-
-Rule for working together: only edit your own section. Git can combine changes from
-different sections automatically, but not when two people change the same lines.
+Section 1 lives in data.py. Every function has a docstring with its goal, the part of the
+website it serves, and what it returns.
 """
 
 import streamlit as st
@@ -37,9 +33,6 @@ from data import load_stations, load_snow_depth, load_weather, load_resorts, lin
 import folium
 from streamlit_folium import st_folium 
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
-
-# Add more imports here when you need them, for example:
-#   folium and streamlit_folium (map), plotly (charts), sklearn (model)
 
 
 # =============================================================================
@@ -62,9 +55,17 @@ SEASON_MONTHS = [12, 1, 2, 3, 4]  # December to April
 # SECTION 2: GOOD-WEEK LABELS (Nico + Julian, Task 4)
 # Website part: nothing visible directly. This is the "answer" the model learns from.
 # =============================================================================
-# AI usage (Nico's part): the docstrings of check_good_week() and label_good_weeks() and the use of
-# the Section 0 settings in them were written by Claude Code (Anthropic), model Claude Opus 5.5,
-# on 28.11.2026 and reviewed by Nico. See GENAI_LOG.md.
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 2: GOOD-WEEK LABELS (Nico's part)
+# =============================================================================
+# Tool and model: Claude Code (Anthropic), model Claude Opus 5.5.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# check_good_week(), label_good_weeks():
+#   The docstrings and the use of the Section 0 settings were written by the assistant
+#   on 28.11.2026; Nico reviewed them and checked that the labels stay the same.
+# =============================================================================
 
 
 def check_good_week(snow_depth):
@@ -557,47 +558,36 @@ def predict_resorts(model, resorts, start_date, end_date):
 # =============================================================================
 
 # =============================================================================
-# AI USAGE DECLARATION - SECTION 4: LOCATION, TRAVEL AND FILTERS 
+# AI USAGE DECLARATION - SECTION 4: LOCATION, TRAVEL AND FILTERS (Jan)
 # =============================================================================
-# The following functions were developed with assistance
-# from OpenAI ChatGPT / Codex
-
-# AI supported the development of this section
-# through explanations, code review, debugging and simplification.
-
+# Tool and model: ChatGPT / Codex (OpenAI), model Astra 6.1.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function (overall: explanations, code review, debugging and simplification):
 # check_starting_place():
-# The Ai-assistant provided help withthe initial implementation, explained the
-# location-search API and helped with input handling and error messages.
-
+#   The assistant helped with the first version, explained the location-search API
+#   and helped with input handling and error messages.
 # travel_time_minutes():
-# The Function was developed and adapted by Jan with assistance.
-# AI reviewed the code, suggested corrections and simplifications. 
-
-# school_holidays():
-# The intended approach was discussed with the assistant.
-# AI reviewed the code, suggested corrections and simplifications.
-
-# filter_resorts() and rank_resorts():
-# Jan worked through the filtering and ranking logic and entered
-# or adapted parts of the code. The assistant answered questions,
-# reviewed changes and also supplied implementations
-# suggestions, including the travel-filter loop and ranking steps.
-
-# Verification:
-# The assistant ran isolated tests with controlled examples and
-# live transport API checks.
-
-# AI reference:
-# OpenAI. (2026). ChatGPT / Codex [AI coding assistant].
-# https://chatgpt.com/
+#   Developed and adapted by Jan with assistance. The assistant reviewed the code and
+#   suggested corrections and simplifications.
+# filter_resorts(), rank_resorts():
+#   Jan worked through the filtering and ranking logic and wrote or adapted parts of the code.
+#   The assistant answered questions, reviewed changes and also suggested implementations,
+#   including the travel-filter loop and the ranking steps.
+# Testing:
+#   The assistant ran isolated tests with controlled examples and live checks of the transport API.
 # =============================================================================
 
 def check_starting_place(starting_place):
-    # Leerzeichen am Anfang und Ende entfernen.
+    """
+    Find matching public transport stops for the entered place.
+    Return (suggestions, message): a list of stops with IDs and names,
+    plus an empty message on success or an error message if the search fails.
+    """
+    # Remove leading and trailing spaces.
     starting_place = starting_place.strip()
 
-    if starting_place == "": # Dieser Code kann laut Noah gelöscht werden, er hat diese Funtion bereits bei seinem Teil eingebaut
-        return [], "Bitte einen Ort oder Bahnhof eingeben."
+
 
     url = "https://transport.opendata.ch/v1/locations"
     parameter = {
@@ -611,24 +601,27 @@ def check_starting_place(starting_place):
         daten = antwort.json()
 
     except requests.exceptions.RequestException:
-        return [], "Die Ortssuche ist momentan nicht verfügbar."
+        return [], 2
 
-    # Nur Treffer mit einer Haltestellen-ID verwenden.
+    # Keep only results with a public transport stop ID. The station_success variable is used to indicate whether a valid starting location was found (1) or not (0).
     vorschlaege = []
 
-    for station in daten["stations"]:
-        if station["id"] is not None:
+    for station in daten.get("stations", []):
+        if station.get("id") is not None:
             vorschlaege.append(station)
 
-    if not vorschlaege:
-        return [], (
-            "Keinen passenden Ort gefunden. Bitte die Schreibweise "
-            "prüfen oder einen nahegelegenen Bahnhof eingeben."
-        )
+    if vorschlaege:
+        station_success = 1
+    else:
+        station_success = 0
 
-    return vorschlaege, ""
+    return vorschlaege, station_success
 
 
+# Cache line: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+# Remember each answer for one hour, so the travel filter does not ask the transport API again
+# for all resorts every time the user changes another filter.
+@st.cache_data(ttl=3600)
 def travel_time_minutes(starting_place, resort):
     """
     Goal:     How long the trip by public transport takes from the user's city / village.
@@ -636,36 +629,37 @@ def travel_time_minutes(starting_place, resort):
     Website:  "Travel time" in the resort card, and the travel time filter.
     Returns:  minutes, or nothing if the place is unknown
     """
-    # TODO [JAN | Task 8]
-    # Hint:      transport.opendata.ch ("/v1/connections"). Only ask for a city or village, no
-    #            street address. Dates far in the future may give no answer: use a normal weekday.
-    # Done when: Zurich to Davos gives roughly 2 to 2.5 hours.
     destination_stop = resort["transport_stop"]
 
-    # Ohne Zielhaltestelle können wir keine Verbindung abfragen.
+    # A connection cannot be requested without a destination stop.
     if pd.isna(destination_stop) or destination_stop == "":
         return None
 
-    # Verbindung vom Startort zur Zielhaltestelle des Skigebiets abfragen.
+    # Request a connection from the starting place to the resort stop.
     url = "https://transport.opendata.ch/v1/connections"
     parameter  = {
         "from": starting_place,
         "to": destination_stop,
+        "date": pd.Timestamp.now().strftime("%Y-%m-%d"),
+        "time": "12.00",
         "transportations[]": ["train", "bus"],
         "limit": 1,
     }
+# Outlook (not part of this version): show matching public transport stops as the user
+# starts typing a location, and let them select the intended stop from the suggestions.
+# Use the selected stop's ID for travel-time requests to avoid ambiguous place names.
 
 
-    # Anfrage senden; nach spätestens 15 Sekunden ohne Antwort abbrechen.
+    # Send the request with a 15-second connection and read timeout.
     try:
         antwort = requests.get(url, params=parameter, timeout=15)
         antwort.raise_for_status()
 
     except requests.exceptions.RequestException:
-        # Reisezeit unbekannt, wenn die Abfrage fehlschlägt.
+        # The travel time is unknown if the request fails.
         return None
 
-    # Die Antwort als Python-Daten einlesen.
+    # Read the JSON response as Python data.
     daten = antwort.json()
     verbindungen = daten["connections"]
     if not verbindungen:
@@ -680,43 +674,6 @@ def travel_time_minutes(starting_place, resort):
 
 
 
-def school_holidays(canton):
-    """
-    Goal:     School holiday dates of a canton, to suggest holiday dates.
-    Input:    canton code, e.g. "ZH"
-    Website:  The "use school holidays" helper in the sidebar.
-    Returns:  a list of (start_date, end_date)
-    """
-    # TODO [JAN | Task 8]
-    # Hint:      OpenHolidays API ("/SchoolHolidays"). Sportferien are often missing, so the user
-    #            must always be able to pick dates by hand.
-    # Done when: Zurich shows its Christmas holidays.
-    year = pd.Timestamp.now().year + 1
-   
-
-    url = "https://openholidaysapi.org/SchoolHolidays"
-    parameter  = {
-            "countryIsoCode": "CH",
-            "subdivsionCode": "CH-" + canton,
-            "languageIsoCode": "DE",
-            "validFrom": str(year) +"-01-01",
-            "validTo": str(year) +"-12-31"
-        }
-    
-    try: 
-        antwort = requests.get(url, params=parameter , timeout=15)
-        antwort.raise_for_status()
-        daten = antwort.json()
-    except requests.exceptions.RequestException:
-        return []
-
-    ferien = []
-    for eintrag in daten:
-        anfang = eintrag ["startDate"] 
-        ende = eintrag ["endDate"]
-        ferien.append((anfang, ende))
-    return ferien 
-
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
     """
     Goal:     Keep only the resorts that match the user's filters. All filters are optional.
@@ -724,22 +681,20 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     Website:  Which dots stay on the map, and "14 of 23 resorts match".
     Returns:  the filtered resorts table
     """
-    # TODO [JAN | Task 8]
-    # Hint:      With no filter set, return all resorts.
-    # Done when: choosing "VS" leaves only Valais resorts.
     filtered = resorts.copy()
 
-    # Nur Skigebiete aus den ausgewählten Kantonen behalten.
-    if possible_cantons:
+    # Keep only resorts in the selected cantons.
+    if possible_cantons is not None and len(possible_cantons) > 0:
         filtered = filtered[filtered["canton"].isin(possible_cantons)]
     
-    if starting_place:
-        passende_resorts =[]
+    if starting_place and max_travelminutes is not None:
+        passende_resorts = []
+
         for index, resort in filtered.iterrows():
             minuten = travel_time_minutes(starting_place, resort) 
-            if minuten is not None:
-                 if minuten <= max_travelminutes: 
-                    passende_resorts.append(index)
+
+            if minuten is not None and minuten <= max_travelminutes: 
+                passende_resorts.append(index)
         filtered = filtered.loc[passende_resorts ]
 
     return filtered
@@ -752,98 +707,129 @@ def rank_resorts(resorts, chances):
     Website:  The ranked list below the map (only when holiday dates are set).
     Returns:  the resorts table sorted by chance, best first
     """
-    # TODO [JAN | Task 9]
-    # Hint:      Leave out resorts without a station.
-    # Done when: the first row has the highest chance.
-    # chances enthält die Vorhersagen für eine Woche (Montag bis Sonntag).
+    # chances contains the predictions for one week (Monday to Sunday).
     columns = ["resort_id", "week_start", "week_end", "probability"]
     chances_table = pd.DataFrame(chances, columns=columns)
 
-    # 1. Skigebiete und Vorhersagen über ihre ID verbinden.
+    # 1. Match resorts with their predictions using the resort ID.
     ranked = resorts.merge(chances_table, on="resort_id")
 
-    # 2. Gebiete ohne Vorhersage oder zugeordnete Messstation weglassen.
+    # 2. Exclude resorts without a prediction or an assigned measurement station.
     ranked = ranked.dropna(subset=["probability"])
     if "station_code" in ranked.columns:
         ranked = ranked.dropna(subset=["station_code"])
 
-    # 3. Nach Wahrscheinlichkeit sortieren: höchste zuerst.
+    # 3. Sort by probability, highest first.
     ranked = ranked.sort_values("probability", ascending=False)
 
-    # 4. Zeilennummern neu setzen und die Rangliste zurückgeben.
+    # 4. Reset the row index and return the ranking.
     ranked = ranked.reset_index(drop=True)
     return ranked
 
 
 # =============================================================================
 # SECTION 5: WHAT THE USER SEES (Noah, Task 10 and 11; the two About tabs: Fabio)
-# Website part: everything on the screen. Look at the ui-prototype branch for the look.
+# Website part: everything on the screen.
 # =============================================================================
 
 
 def show_sidebar():
     """
     Goal:     The optional filters on the left side.
-    Website:  Sidebar: city / village, canton, max travel time, holiday dates, school holiday helper.
+    Website:  Sidebar: city / village, canton, max travel time, holiday dates
     Returns:  what the user chose (e.g. a dictionary)
     """
-    # TODO [NOAH+JAN | Task 10]
-    # Hint:      st.sidebar with text input, multiselect, slider and date input.
-    # Done when: changing a filter changes what the map shows.
-    
     st.sidebar.subheader("Filters for your trip")
 
-    # Input of the starting location with which we calculate the travel time
-    starting_place = st.sidebar.text_input(
-        "Please enter your hometown with which we should calculate your travel time",
-        placeholder="e.g. Zürich"
+    # Ask whether the user wants to consider public transport travel time
+    use_travel_filter = st.sidebar.checkbox(
+        "Consider public transport travel time",
+        value=False,
+        help="Activate this option if you want to plan your ski holiday based on the travel time from your nearest train station. If you leave it unchecked, no starting station is needed and all resorts can be considered."
     )
 
-    # We need to check whether the user has entered a valid starting location. If not, we will display a warning message and ask the user to enter a valid location
-    # if starting_place is not None: Hier muss ich noch auf die Prüfung der Eingabe von Jan warten
+    # Default values: no travel-time filter
+    starting_place = None
+    max_travelminutes = None
+
+    # Only ask for a starting station and travel time if the user wants this filter
+    if use_travel_filter:
+
+        starting_place = st.sidebar.text_input(
+            "Your nearest train station",
+            placeholder="e.g. Zürich HB",
+            help="Enter your nearest train station. We use it to calculate the public transport travel time to each ski resort."
+        )
+
+        if starting_place.strip():
+
+            vorschlaege, station_success = check_starting_place(starting_place)
+
+            if station_success == 1:
+                st.sidebar.success("We have found a valid starting location.")
+
+                max_travelminutes = st.sidebar.slider(
+                    "Maximum travel time (minutes)",
+                    min_value=30,
+                    max_value=300,
+                    value=120,
+                    step=15,
+                    help="Only ski resorts that can be reached within this travel time will be shown."
+                )
+
+            elif station_success == 0:
+                st.sidebar.warning("We could not find this train station. Please check the spelling.")
+
+            elif station_success == 2:
+                st.sidebar.error("The station search is currently unavailable. Please try again later.")
+
+
+    # Input of the cantons in which the user possibly wants to travel.
+    # We only offer cantons that have at least one resort in resorts.csv, so no choice leads to an empty map.
+    # Canton options read from resorts.csv (replaces the hand-typed list): written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+    possible_cantons = st.sidebar.multiselect(
+        "Preferred cantons for your holiday (optional)",
+        sorted(load_resorts()["canton"].unique()),
+        help="Select the Swiss cantons in which you would like to go skiing. Only ski resorts in the selected cantons will be shown. If you leave this field empty, all cantons will be considered.")
+
+    
+    
+    # The user selects the start and end date of the holiday in one date range field. This code is made by AI and checked by Noah
+    st.session_state.setdefault("holiday_range", ())
+
+    holiday_dates = st.sidebar.date_input(
+    label="Holiday dates",
+    key="holiday_range",
+    format="DD.MM.YYYY")
+
+    # Only assign the dates once the user has selected both dates.
+    if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
+        travel_date_start = holiday_dates[0]
+        travel_date_end = holiday_dates[1]
+    else:
+        travel_date_start = None
+        travel_date_end = None
     
 
-    # Input of the cantons in which the user possibly wants to travel
-    possible_cantons = st.sidebar.multiselect(
-        "Possible cantons for your trip",
-        ["AG", "AI", "AR", "BE", "BL", "FR", "GL", "GR", "JU", "LU", "NE", "NW", "OW", "SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZR"]
-    )
+    # Here we check whether the date input is valid. The check consists of two parts. If any of these checks fail, we display a warning message to the user and ask them to select a valid date range
+    if travel_date_start is not None and travel_date_end is not None: # The check should only take place, if the user has already entered travel dates
+    
+        date_error = False # This variable is used to keep track of whether any of the checks have failed. If all checks pass, we display a success message to the user
 
-    # Maximum time (in minutes) the user wants to travel from the given starting location to the disered destination
-    max_travelminutes = st.sidebar.slider(
-        "Maximum time (in minutes) you are willing to travel",
-        min_value=30,
-        max_value=300, # Should this be incresed later on? talk to jan
-        step=15
-    )
-
-    # The timespan in which the user's holiday takes place consists of the start and end date. The selection of these dates is coded in the following
-    travel_date_start = st.sidebar.date_input(
-    label = "Start date of your holiday",
-    value = None
-    )
-
-    travel_date_end = st.sidebar.date_input(
-    label = "End date of your holiday",
-    value = None 
-    )
-
-    # As the skiseason only takes place from December to April, we need to check whether the user has selected a date outside of this range. If so, we will display a warning message and ask the user to select a date within the skiseason
-    if travel_date_start is not None and travel_date_end is not None:
-        if travel_date_start.month < 12 and travel_date_start.month > 4 or travel_date_end.month < 12 and travel_date_end.month > 4:
+        # First check: Are both dates within the ski season?
+        if travel_date_start.month not in SEASON_MONTHS or travel_date_end.month not in SEASON_MONTHS:
             st.sidebar.warning("Please select a date within the skiseason (December to April)")
+            date_error = True
 
-    # Furthermore we need to check whether the end date is after the start date. If not, we will display a warning message and ask the user to select a valid, logical date range
-    if travel_date_start is not None and travel_date_end is not None:
-        if travel_date_start >= travel_date_end:
-            st.sidebar.warning("Please select a valid date range (end date must be after start date)")
-
-    # Finally, we need to check whether the user has selected a date range that is exactly 7 days long. If not, we will display a warning message and ask the user to select a valid date range
-    if travel_date_start is not None and travel_date_end is not None:
+        # Second check: Is the selected date range exactly 7 days long?
         if (travel_date_end - travel_date_start).days != 6:
             st.sidebar.warning("Please select a date range that is exactly 7 days long")
-        else:
+            date_error = True
+
+        # Only show the success message if no problems were found.
+        if date_error == False:
             st.sidebar.success("You have selected a valid date range for your holiday")
+
 
     return starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end
 
@@ -862,7 +848,18 @@ def show_map(resorts, chances):
     #            Bigger dot = more piste km, grey = no station, traffic light colors with dates.
     # Done when: clicking a dot opens that resort's card below the map.
     
-    map = folium.Map(location=[46.8, 8.2], zoom_start=7) # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
+    map = folium.Map(
+        location=[46.8, 8.2],
+        zoom_start=8,
+        tiles=None)
+
+    folium.TileLayer(
+        tiles="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+        attr="© swisstopo",
+        name="swisstopo",
+        overlay=False,
+        control=False
+    ).add_to(map) # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
 
     for index, resort in resorts.iterrows():
     
@@ -870,73 +867,415 @@ def show_map(resorts, chances):
         map_radius = resort["piste_km_total"] / 10
     
         # This code ensures that the radius of the circle is not to big or to small, to ensure readability
-        if map_radius > 15:
-            map_radius = 15
-        elif map_radius < 5:
-            map_radius = 5 
+        if map_radius > 20:
+            map_radius = 20
+        elif map_radius < 7:
+            map_radius = 7 
 
-        # To ensure greater overview, the colour of the circle should be based on the probability of a good week. The following code ensures that the colour is green for a high probability, orange for a medium probability and red for a low probability
-        # if good_snow_chance is not None:
-            #if good_snow_chance >= 0.7:
-                #color_circle #= "green"
-            # elif good_snow_chance >= 0.3:
-                #color_circle #= "orange"
-            # else:
-                #color_circle #= "red"
+        # To ensure greater overview, the colour of the circle should be based on the probability of a good week. The following code ensures that the colour is green for a high probability, orange for a medium probability, red for a low probability and grey for no given probability
+        # Find the prediction directly in the ML output
+        prediction = None
+
+        if chances is not None:
+            prediction = next(
+                (
+                    item for item in chances
+                    if item["resort_id"] == resort["resort_id"]
+                ),
+                None
+            )
+
+        # Get the probability
+        if prediction is None or pd.isna(prediction["probability"]):
+            color_circle = "grey"
+
+        elif prediction["probability"] >= 0.7:
+            color_circle = "green"
+
+        elif prediction["probability"] >= 0.3:
+            color_circle = "orange"
+
+        elif prediction["probability"] < 0.3:
+            color_circle = "red"
+
 
         folium.CircleMarker(
         location=[resort["lat"], resort["lon"]], # Based on the latitude and longitude of the resorts (given by the data code), the circles are placed on the map
         radius = map_radius,
         popup = resort["name"], # This code displays the name of the resort when clicking on it's circle on the map
-        color = "blue", # Change the colour to color_circle later on 
-        fill = True # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
+        color = color_circle,
+        fill = True, # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
+        fill_opacity = 1.0
         ).add_to(map)
 
     map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
     return None 
 
-
-
-
-def show_resort_card(resort_chosen):
-    """
-    Goal:     The facts of the clicked resort.
-    Input:    one resort
-    Website:  The card below the map: piste km, lifts, altitudes, slopes by color, station,
-              travel time, and the button "Check the snow for your holiday".
-    Returns:  nothing
-    """
-    # TODO [NOAH | Task 11]
-    # Hint:      st.metric for the numbers, a plotly bar for blue / red / black km.
-    #            st.session_state remembers the clicked resort between clicks.
-    # Done when: every resort shows its card, and resorts without a station show a warning.
-    pass
-
-    # This first section of the code has been done with help from a explanation from Streamlit
-    if "resort_chosen" not in st.session_state:
-            st.session_state.resort_chosen = None
-
-    st.session_state.resort_chosen = resort 
-    if st.session_state.resort_chosen is not None:
-        show_resort_card(st.session_state.resort_chosen)
     
-
-    
-
-def show_snow_check(resort, chance, average, snow_depth):
+def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
     """
-    Goal:     The answer to the user's question for their dates.
-    Input:    the resort, the chance, the historical average, the snow depth per day
-    Website:  The snow check: date input, a 0 to 100% bar with the chance and the historical
-              average, the expected snow depth chart with the 50 cm line, and "About this forecast".
-    Returns:  nothing
-    """
-    # TODO [NOAH | Task 11]
-    # Hint:      Only allow dates from December to April, and say so in a friendly way.
-    # Done when: it looks like the snow check on the ui-prototype branch.
-    pass
+    Goal:
+        Display the selected ski resort's information and estimate the chance
+        of a good ski week for the selected holiday dates.
 
+    Input:
+        resort:      The selected ski resort and its information.
+        chance:      The probability of a good ski week predicted by our model.
+        average:     The historical average probability of a good ski week.
+        snow_depth:  Historical daily snow depth measurements from MeteoSwiss.
+        start_date:  The first day of the selected holiday week.
+
+    Website:
+        Shows the resort's total piste kilometres, number of lifts, altitude,
+        piste distribution, model probability and historical average.
+        Also displays a line chart comparing the average snow depth of the
+        selected holiday week across previous years.
+
+    Returns:
+        Nothing. The function displays the information directly in Streamlit.
+    """
+
+    # Show general information about the ski resort.
+    st.subheader(f"Information about {resort['name']}")
+
+    column_1, column_2, column_3 = st.columns(3)
+
+    column_1.metric("Total piste km", f"{resort['piste_km_total']:.1f} km")
+    column_2.metric("Number of lifts", resort["lifts"])
+    column_3.metric(
+        "Altitude",
+        f"{resort['base_altitude_m']}–{resort['summit_altitude_m']} m"
+    )
+
+    piste_figure = go.Figure()
+
+    piste_figure.add_trace(go.Bar(
+        x=["Blue", "Red", "Black"],
+        y=[
+            resort["piste_km_blue"],
+            resort["piste_km_red"],
+            resort["piste_km_black"]
+        ],
+        marker_color=["blue", "red", "black"],
+        showlegend=False
+    ))
+
+    piste_figure.update_layout(
+        title="Piste kilometres by difficulty",
+        xaxis_title="Piste difficulty",
+        yaxis_title="Kilometres"
+    )
+
+    st.plotly_chart(piste_figure, use_container_width=True)
+
+    # Check whether this resort has a measurement station and a model prediction.
+    station_code = resort.get("station_code")
+
+    if pd.isna(station_code):
+        st.info(
+            "No snow measurement station is assigned to this resort, "
+            "so no forecast is available."
+        )
+        return
+
+    if chance is None or pd.isna(chance):
+        st.info(
+            "No prediction is available for this resort because its station "
+            "was not used to train the model."
+        )
+        return
+
+    # Show the model chance and the historical average next to each other.
+    st.subheader(f"Snow check for {resort['name']}")
+
+    chance_column, average_column = st.columns(2)
+
+    with chance_column:
+        st.metric("Chance of a good ski week", f"{chance:.0%}")
+        st.progress(float(chance))
+
+    with average_column:
+        if average is None or pd.isna(average):
+            st.metric("Historical average", "Not available")
+        else:
+            st.metric("Historical average", f"{average:.0%}")
+
+    # Select the daily snow measurements for this resort's station.
+    station_data = snow_depth[
+        snow_depth["station_code"] == station_code
+    ].copy()
+
+    station_data["date"] = pd.to_datetime(
+        station_data["date"], errors="coerce"
+    )
+    station_data = station_data.dropna(subset=["date"])
+
+
+    # Compare the average snow depth for the selected week in earlier years.
+    historical_years = sorted(
+        [
+            year for year in station_data["date"].dt.year.unique()
+            if year < start_date.year
+        ],
+        reverse=True
+    )[:5]
+
+    historical_averages = []
+
+    for year in historical_years:
+        historical_start = pd.Timestamp(
+            year=int(year),
+            month=start_date.month,
+            day=start_date.day
+        )
+
+        historical_dates = pd.date_range(
+            historical_start,
+            periods=GOOD_WEEK_DAYS,
+            freq="D"
+        )
+
+        # Get the snow depth for all seven days of this historical week.
+        daily_snow = (
+            station_data[station_data["date"].isin(historical_dates)]
+            .drop_duplicates(subset=["date"])
+            .set_index("date")["snow_depth_cm"]
+            .reindex(historical_dates)
+        )
+
+        # Only compare years with measurements for all seven days.
+        if daily_snow.notna().all():
+            historical_averages.append({
+                "year": int(year),
+                "average_snow": daily_snow.mean()
+            })
+
+    # Create one point per year and connect the points with a line.
+    figure = go.Figure()
+
+    if historical_averages:
+        historical_chart_data = pd.DataFrame(historical_averages)
+        historical_chart_data = historical_chart_data.sort_values("year")
+
+        figure.add_trace(go.Scatter(
+            x=historical_chart_data["year"],
+            y=historical_chart_data["average_snow"],
+            mode="lines+markers",
+            name="Average snow depth",
+            marker=dict(size=10)
+        ))
+
+        # Add the minimum snow depth that defines a good ski week.
+        figure.add_hline(
+            y=GOOD_SNOW_CM,
+            line_dash="dash",
+            annotation_text=f"Good snow threshold: {GOOD_SNOW_CM} cm"
+        )
+
+        figure.update_layout(
+            title="Average snow depth by year",
+            xaxis_title="Year",
+            yaxis_title="Average snow depth (cm)",
+            xaxis=dict(
+                tickmode="linear",
+                dtick=1
+            )
+        )
+
+        st.plotly_chart(figure, use_container_width=True)
+
+    else:
+        st.info(
+            "There are no complete historical snow measurements "
+            "available for these dates."
+        )
+
+
+# Label cache: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+@st.cache_data  # Remember the labels, so they are only calculated once instead of on every click
+def get_labels(snow_data):
+    """Good-week labels for the loaded snow data (label_good_weeks takes about 40 s, so we cache it)."""
+    return label_good_weeks(snow_data)
+
+
+
+def show_holidayplanner():
+    st.title("🎿 Holidayplanner")
+
+    st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
+
+    # Get the user's choices from the sidebar, and store them in variables for later use
+    starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
+
+    # Load relevant data
+    stations = load_stations()
+    resorts = load_resorts()
+
+    # Link the resorts to stations
+    resorts = link_stations_to_resorts(resorts, stations)
+
+    # Load snow measurements 
+    relevant_station_codes = resorts["station_code"].dropna().unique()
+
+    snow_data_list = []
+
+    progress_bar = st.progress(0)
+
+    for i, station_code in enumerate(relevant_station_codes):
+
+        station_snow = load_snow_depth(
+            station_code,
+            "2015-01-01",
+            "2026-04-30"
+        )
+
+        if station_snow is not None and not station_snow.empty:
+            snow_data_list.append(station_snow)
+
+        progress_bar.progress((i + 1) / len(relevant_station_codes))
+
+    progress_bar.empty()
+
+    # Create good-week labels
+    if len(snow_data_list) == 0:
+        st.error("No snow measurement data could be loaded.")
+        st.stop()
+
+    snow_data = pd.concat(snow_data_list, ignore_index=True)
+
+    labels = get_labels(snow_data)  # cached: only slow on the first visit
+
+    if labels.empty or labels["good_week"].notna().sum() == 0:
+        st.error("There is not enough valid snow data to train the model.")
+        st.stop()
+
+    # Train the machine learning model
+    model = train_model(labels, stations)
+
+    # Apply the user's filter
+    filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
+
+    # Calculate chances for the selected holiday week
+    chances = None
+
+    if travel_date_start is not None and travel_date_end is not None:
+
+        if (
+            (travel_date_end - travel_date_start).days == 6
+            and travel_date_start.month in SEASON_MONTHS
+            and travel_date_end.month in SEASON_MONTHS
+        ):
+
+            chances = predict_resorts(
+                model,
+                filtered_resorts,
+                travel_date_start,
+                travel_date_end
+            )
+
+
+  # Display the results
+    st.write(
+        f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
+    )
+
+    show_map(filtered_resorts, chances)
+
+    # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
+    if chances is not None and not filtered_resorts.empty:
+        st.subheader("Check the snow for one resort")
+
+        selected_resort_name = st.selectbox(
+            "Choose a ski resort",
+            filtered_resorts["name"].tolist()
+        )
+
+        selected_resort = filtered_resorts[
+            filtered_resorts["name"] == selected_resort_name
+        ].iloc[0]
+
+        # Find this resort's prediction and calculate its historical comparison.
+        selected_prediction = next(
+            (
+                item for item in chances
+                if item["resort_id"] == selected_resort["resort_id"]
+            ),
+            None
+        )
+
+        selected_chance = (
+            None if selected_prediction is None
+            else selected_prediction["probability"]
+        )
+
+        selected_station = selected_resort["station_code"]
+
+        if pd.isna(selected_station):
+            selected_average = None
+        else:
+            selected_average = historical_average(
+                labels,
+                selected_station,
+                travel_date_start.month,
+                travel_date_start.day,
+                travel_date_start.year
+            )
+
+        show_resort_snow_check(
+            selected_resort,
+            selected_chance,
+            selected_average,
+            snow_data,
+            travel_date_start
+        )
+
+
+
+    # Create one table with all resort information.
+    if chances is not None:
+        table_resorts = rank_resorts(filtered_resorts, chances)
+    else:
+        table_resorts = filtered_resorts.copy()
+        table_resorts["probability"] = None
+
+    # Select and rename the columns for the table.
+    display_table = table_resorts[
+        ["name", "probability", "canton", "piste_km_total", "lifts"]
+    ].rename(columns={
+        "name": "Ski resort",
+        "probability": "Snow probability",
+        "canton": "Canton",
+        "piste_km_total": "Total piste km",
+        "lifts": "Number of lifts"
+    })
+
+    # Display the table without row numbers.
+    st.dataframe(
+        display_table,
+        hide_index=True,
+        column_config={
+            "Snow probability": st.column_config.NumberColumn(
+                "Snow probability",
+                format="percent"
+            )
+        }
+    )
+
+
+
+
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 5: THE TWO "ABOUT" TABS (Fabio)
+# =============================================================================
+# Tool and model: Claude Code (Anthropic), model Claude Opus 5.5.
+# Full details (date, what we asked, what we used, what we changed): see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# load_model_results(), show_about_model(), show_about_us():
+#   The assistant wrote a first draft at Fabio's request. Fabio reviewed it line by line, decided
+#   what stays (e.g. the chart and the Brier score as proof for our model), and fixed the errors himself.
+# =============================================================================
 
 # The file where the walk-forward results of test_model() are saved (see model_results_maker.py).
 # The page only reads this file, because running test_model() on every click would take far too long.
@@ -1102,7 +1441,7 @@ def show_about_us():
         "Swiss resort, so you can choose the resort and the week with the best chance before you book."
     )
 
-    # 2. The team, one line per person (from the Contribution Matrix in README.md).
+    # 2. The team, one line per person (from the Contribution Matrix in CONTRIBUTIONS.md).
     st.header("The team")
     st.write("We are five students at the University of St. Gallen (HSG).")
     st.markdown(
@@ -1119,6 +1458,17 @@ def show_about_us():
     # Write our own honest reflection here: what AI helped with, where it was wrong, what we learned.
     # Use GENAI_LOG.md as the source.
     st.info("This section is coming soon.")
+
+
+# =============================================================================
+# SECTION 6: THE PAGE: PUTTING IT TOGETHER (Noah, Task 10; Fabio, Task 12)
+# Website part: the navigation and the order of everything on each page. This is the code that actually runs.
+# =============================================================================
+
+# TODO [FABIO | Task 12]
+# Goal:      On the Holidayplanner, train the model once, and when the user has chosen valid dates,
+#            show the chance per resort (predict_resorts) and the ranked list (rank_resorts).
+# Done when: a user can pick a resort, enter dates and see the chance, without errors.
 
 # The following section codes the overall user interface. Each Subsite of the overall website is divided by if page == xy
 st.set_page_config(page_title="Snow-Proof", page_icon="🏔️", layout="wide")
@@ -1146,36 +1496,32 @@ if page == "🏠 Home":
         "Enjoy Skiing in Switzerland by optimizing the planning of your trip."
     )
 
-# Here we code the highly important holidayplaner as our main service
+    # Home text ("The problem" and "How to use"): content written by Fabio, wording improved by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+    # The problem our app solves (Requirement 1), stated on the first page every user sees.
+    st.header("The problem")
+    st.write(
+        "Most people book their ski holiday months in advance, but nobody knows then whether there will "
+        "be enough snow. Snow-Proof uses years of real snow measurements from MeteoSwiss to show how likely "
+        "a good ski week is at each Swiss resort, so you can pick the resort and the week with the best "
+        f"chance before you book. A good ski week means at least {GOOD_SNOW_CM} cm of snow on average "
+        f"over {GOOD_WEEK_DAYS} days in a row."
+    )
+
+    # A short guide, so a new user knows where to start.
+    st.header("How to use Snow-Proof")
+    st.markdown(
+        "1. Open the **Holidayplanner** in the menu on the left.\n"
+        "2. Optional: enter your hometown, the cantons you like and how long you want to travel.\n"
+        "3. Choose your holiday week (7 days between December and April).\n"
+        "4. Look at the resorts on the map and compare them.\n"
+        "5. Read **About our model** to see how we calculate the chance and how good it is."
+    )
+
+
+# Here we use the show_holidayplanner function to display the map, relevant data, graphs and so
 if page == "🎿 Holidayplanner":
+    show_holidayplanner()
 
-    st.title("🎿 Holidayplanner")
-
-    st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
-
-    starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
-
-    resorts = link_stations_to_resorts(load_resorts(), load_stations())
-
-    filtered_resorts = filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
-
-    # Select relevant columns
-    relevant_data = filtered_resorts[
-    [
-        "name",
-        "canton",
-        "base_altitude_m",
-        "summit_altitude_m",
-        "piste_km_total",
-        "lifts"
-    ]
-]
-
-    st.write(f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters.")
-
-    show_map(filtered_resorts, chances=None)
-
-    st.dataframe(relevant_data)
 
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
 if page == "📊 About our model":
@@ -1185,18 +1531,3 @@ if page == "📊 About our model":
 # Here we code the "About Us" section
 if page == "👥 About Us":
     show_about_us()
-
-
-# =============================================================================
-# SECTION 6: THE PAGE: PUTTING IT TOGETHER (Fabio, Task 12)
-# Website part: the order of everything on the page. This is the code that actually runs.
-# =============================================================================
-
-# This section was moved to nr. 5 by Noah 
-
-# TODO [FABIO | Task 12]
-# Goal:      Call the functions above in the right order, so the page works from top to bottom.
-# Website:   The whole page: tabs "Explore", "About our model", "About us".
-# Hint:      Order on the Explore tab: sidebar -> filter resorts -> map -> resort card -> snow check
-#            -> ranked list. Connect each part as soon as its owner says it is done.
-# Done when: a user can pick a resort, enter dates and see the chance, without errors.

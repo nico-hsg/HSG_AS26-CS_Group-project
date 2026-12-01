@@ -10,6 +10,7 @@ import streamlit as st
 import pandas as pd
 import sqlite3 as sql
 import requests
+from io import StringIO
 
 # =============================================================================
 # AI USAGE DECLARATION - data.py (SECTION 1)
@@ -26,16 +27,17 @@ import requests
 # link_stations_to_resorts():
 #   Nico chose the linking rule. The assistant proposed and explained a column-based version
 #   segment by segment; Nico then wrote the function himself.
+#   Small fix: the STATION_OVERRIDES exception (Arosa Lenzerheide uses station ARO) was suggested by
+#   the assistant at Fabio's request; the linking rule itself is unchanged.
 # load_weather():
 #   Written by the assistant at Nico's request (time budget); Nico reviewed and tested it.
 # resorts.csv (read by load_resorts()):
 #   The data was collected by the assistant (web sources and swisstopo APIs); each row cites its sources.
 # Comments on the outlook in load_resorts():
 #   Written by the assistant, shortened at Nico's request.
-#
-# AI reference:
-# Anthropic. (2026). Claude Code (Claude Opus 5.5) [AI coding assistant].
-# https://claude.com/claude-code
+# read_meteoswiss_csv():
+#   Written by the assistant at Fabio's request, because the MeteoSwiss server blocked the direct
+#   pandas download on some computers; Fabio tested it.
 # =============================================================================
 
 # =============================================================================
@@ -168,6 +170,21 @@ def needs_download(dataset, location):
     return last_download[:4] < today[:4]
 
 
+def read_meteoswiss_csv(url):
+    """
+    Goal:       Download one MeteoSwiss CSV file and turn it into a table.
+    Input:      URL of the CSV file.
+    Website:    Not visible.
+    Returns:    The file as a pandas table.
+    Why:        Reading the URL directly with pd.read_csv was blocked by the MeteoSwiss server on
+                some computers (connection reset). Downloading it with requests first works everywhere.
+    """
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()  # Stop with a clear error if the server answers with an error
+    response.encoding = "cp1252"  # MeteoSwiss files use this encoding (umlauts in station names)
+    return pd.read_csv(StringIO(response.text), sep=";")
+
+
 def download_snow_file(url):
     """
     Goal:       Download one MeteoSwiss snow file and prepare it
@@ -176,7 +193,7 @@ def download_snow_file(url):
     Returns:    A table with station_code, date, snow_depth_cm (all days in the file).
     """
     # Reading one MeteoSwiss file (historical or recent)
-    snow = pd.read_csv(url, sep=";", encoding="cp1252")
+    snow = read_meteoswiss_csv(url)
 
     # Converting text dates into real dates
     snow["date"] = pd.to_datetime(snow["reference_timestamp"], format="%d.%m.%Y %H:%M")
@@ -196,6 +213,10 @@ def download_snow_file(url):
 #  If that applies to multiple stations, the nearest one (horizontal distance) wins.
 MAX_STATION_DISTANCE_KM = 15
 MAX_STATION_BELOW_BASE_M = 200
+
+# Exceptions where the nearest station is in another valley and does not speak for the resort.
+# Small fix, suggested by the assistant (Claude Code, Claude Opus 5.5) at Fabio's request (see GENAI_LOG.md).
+STATION_OVERRIDES = {"Arosa Lenzerheide": "ARO"}  # Alvaneu (ALV) is closer but lies in the Albula valley
 
 KM_PER_LAT = 111  # km per degree of latitude (north-south)
 KM_PER_LON = 76  # km per degree of longitude at Swiss latitudes (east-west)
@@ -228,17 +249,13 @@ def load_stations():
     """
 
     # Loading weather station data from Meteoschweiz.
-    stations = pd.read_csv(
-        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_stations.csv",
-        sep=";",
-        encoding="cp1252"
+    stations = read_meteoswiss_csv(
+        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_stations.csv"
     )
 
     # Loading inventory data on which station measures which parameter, and since when.
-    inventory = pd.read_csv(
-        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_datainventory.csv",
-        sep=";",
-        encoding="cp1252"
+    inventory = read_meteoswiss_csv(
+        "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/ogd-nime_meta_datainventory.csv"
     )
 
     # Keeping only the stations that measure snow depth.
@@ -346,6 +363,9 @@ def load_resorts():
                 piste_km_total, piste_km_blue, piste_km_red, piste_km_black, lifts, source, transport_stop
     Note:       The list was collected with AI help from web sources and swisstopo (see GENAI_LOG.md).
                 The resorts' own figures are used as they are (official piste km and lift counts).
+                The km per colour come from Snowtrex or skiresort.info (see source). Where they did not
+                add up to piste_km_total, their shares were scaled to it (8 resorts, noted in source),
+                so blue + red + black always equals piste_km_total.
     Stable:     Any later version keeps all these columns and only adds new ones. Colour columns can be
                 empty; piste_km_total is always the official figure.
     """
@@ -377,6 +397,11 @@ def link_stations_to_resorts(resorts, stations):
     station_codes = []
 
     for _, resort in resorts.iterrows():  # Iterating over all rows on the resorts table.
+        # Exception first: a resort in STATION_OVERRIDES always gets its fixed station (small AI-suggested fix, see above).
+        if resort["name"] in STATION_OVERRIDES:
+            station_codes.append(STATION_OVERRIDES[resort["name"]])
+            continue
+
         candidates = stations.copy()  # Fresh copy of all stations for this resort.
 
         # Distance from this resort to every station (whole column at once).
