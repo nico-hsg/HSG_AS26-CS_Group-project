@@ -65,6 +65,30 @@ SEASON_MONTHS = [12, 1, 2, 3, 4]  # December to April
 # check_good_week(), label_good_weeks():
 #   The docstrings and the use of the Section 0 settings were written by the assistant
 #   on 28.11.2026; Nico reviewed them and checked that the labels stay the same.
+
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 2: ORIGINAL LABEL LOGIC (Julian)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full details (date, what we asked, what we used, what we changed):
+# see GENAI_LOG.md.
+#
+# How AI was used, per function:
+# check_good_week():
+#   ChatGPT generated the original function through an iterative process.
+#   Julian ran tests with good, bad and incomplete weeks, reviewed the
+#   results and discussed corrections with ChatGPT.
+#
+# label_good_weeks():
+#   ChatGPT generated and iteratively refined the original function.
+#   Julian tested it with real snow measurements, missing values and
+#   gaps in dates, and verified the resulting labels.
+#
+# Both functions were first developed in test_labels.py and then
+# integrated into streamlit_app.py.
+#
+# Later changes to the docstrings and Section 0 settings were made
+# by Nico with Claude Code and are documented separately above.
 # =============================================================================
 
 

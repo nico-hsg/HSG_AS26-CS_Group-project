@@ -10,7 +10,7 @@
 3. [How the dataset was developed](#3-how-the-dataset-was-developed)
 4. [From first models to the selected Random Forest](#4-from-first-models-to-the-selected-random-forest)
 5. [Validation, baselines and critical findings](#5-validation-baselines-and-critical-findings)
-6. [Further experiments and model integration](#6-further-experiments-and-model-integration)
+6. [Prediction functions and Streamlit integration](#6-prediction-functions-and-streamlit-integration)
 7. [Updating the dataset through winter 2025/26](#7-updating-the-dataset-through-winter-202526)
 8. [Files and data lineage](#8-files-and-data-lineage)
 9. [How to reproduce the experiments](#9-how-to-reproduce-the-experiments)
@@ -243,6 +243,10 @@ A CSV is human-inspectable and easy to version. The runner reconstructs the two 
 
 The snapshot was intentionally limited to the period needed for dataset reconstruction. The original cache contained older measurements back to 1864; therefore **exploratory summaries of pre-2000 coverage** in `build_ml_dataset_extended.py` cannot be reproduced in their original historical form using this archive. Its generated `ml_dataset_extended.csv`, however, was reconstructed identically. This distinction matters: the archive reproduces the outputs that were checked, not every historical database statistic.
 
+### Unfinished exploratory weather-feature comparison
+
+In a separate, optional exploration on 29 November 2026, we considered adding historical temperature and snowfall information as additional predictors. The data download did not complete after the weather API returned `HTTP 429` (too many requests). Because a complete and consistent input dataset was unavailable, we did **not** complete a valid Random Forest-versus-weather-feature model evaluation. The exploratory local scripts were not incorporated into this reproducible archive, and no claimed improvement is based on them. This avenue was not pursued further for the submitted model.
+
 ## 8. Files and data lineage
 
 | File | Role |
@@ -260,6 +264,15 @@ The snapshot was intentionally limited to the period needed for dataset reconstr
 | `../data.py`, `../streamlit_app.py`, `../resorts.csv` | Shared project dependencies. The runner copies these into its temporary working directory. |
 
 **Data lineage:** MeteoSwiss daily snow depth → `data.py` / local SQLite cache → good-week labelling and data-quality checks → `ml_dataset.csv` → model comparison and independent evaluation; a separate extended-history branch of experimentation yields `ml_dataset_extended.csv`; evaluation data and the new 2025/26 winter are finally combined into `ml_dataset_updated.csv`.
+
+### Development branches and preserved Git history
+
+The machine-learning work was initially carried out in separate Git branches (`julian-machine-learning`, `julian-ml-integration` and `julian-ml-final-integration`) so that experiments and integration changes could be developed without disturbing the team's shared `skeleton-one-page` application. This separation was a development workflow choice, not a separate final product.
+
+For the final shared repository, the historical ML experiments were copied into `experiments/` and committed as `22f6f78` (*Archive historical ML experiments and documentation*). The relevant historical branch histories were then linked into `skeleton-one-page` using Git merges with the `ours` strategy. These merges preserve the earlier commits as ancestors **without replacing the then-current project files with historical versions**. Subsequent normal merges incorporated newer team changes. The combined result was pushed to GitHub, and all three old ML branches were deleted locally and remotely after an ancestry check confirmed that their remote tips were reachable from `origin/skeleton-one-page`.
+
+The old branch names therefore no longer need to appear in GitHub's branch list for their committed history to remain accessible through the shared branch. The individual **commits** and this archived experiment code are the historical evidence; Git does **not** automatically retain uncommitted terminal commands, output or chat discussions. A standard ZIP of the source code likewise does not include Git commit history unless Git metadata is supplied separately.
+
 
 ## 9. How to reproduce the experiments
 
@@ -307,6 +320,8 @@ All **four original scripts** execute, and the three main **derived dataset outp
 9. **Reproducibility is environment-dependent.** The archived data, code and local tests establish strong reproducibility evidence, but a fresh installation should still be checked with its own dependency versions.
 10. **Historical scores are not a fresh evaluation of the updated app model.** The 2024–2025 results belong to the archived historical evaluation configuration. After those tests, the training dataset was extended through April 2026; the earlier scores are not an independent test of that later retrained model.
 11. **Not every numbered experiment survives as a separate code block.** Test 19 in `test_labels.py` was an interactive rerun; Test 20 in the follow-up sequence was an app-code change; Tests 21–22 were terminal explorations later consolidated into a script. Section 11 states where the evidence can be found and where exact original code is not independently preserved. The numerical highlights are selected findings, not claims that every possible configuration was tested.
+12. **The optional temperature/snowfall extension was not completed.** A separate local exploration attempted to fetch historical weather variables for a comparison with the existing Random Forest. Retrieval was interrupted by an API rate-limit response (`HTTP 429`), leaving the input collection and subsequent model comparison incomplete. The temporary scripts (`test_temperature_experiment.py` and `test_temperature_model.py`) were not part of this archived, reproduced four-script experiment suite. No evidence was obtained that these features would improve or worsen the model. We therefore did not change the final ML approach on the basis of this unfinished exploration. It remains a possible follow-up, not a validated result.
+
 
 ## 11. Test-by-test navigation
 
