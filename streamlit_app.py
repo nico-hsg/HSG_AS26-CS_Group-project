@@ -848,7 +848,18 @@ def show_map(resorts, chances):
     #            Bigger dot = more piste km, grey = no station, traffic light colors with dates.
     # Done when: clicking a dot opens that resort's card below the map.
     
-    map = folium.Map(location=[46.8, 8.2], zoom_start=8) # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
+    map = folium.Map(
+        location=[46.8, 8.2],
+        zoom_start=7,
+        tiles=None)
+
+    folium.TileLayer(
+        tiles="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+        attr="© swisstopo",
+        name="swisstopo",
+        overlay=False,
+        control=False
+    ).add_to(map) # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
 
     for index, resort in resorts.iterrows():
     
@@ -894,6 +905,7 @@ def show_map(resorts, chances):
         popup = resort["name"], # This code displays the name of the resort when clicking on it's circle on the map
         color = color_circle,
         fill = True # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
+        fill_opacity = 1.0
         ).add_to(map)
 
     map_data = st_folium(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
