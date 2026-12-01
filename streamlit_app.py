@@ -946,13 +946,6 @@ def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
         f"{resort['base_altitude_m']}–{resort['summit_altitude_m']} m"
     )
 
-    # Show piste kilometres by difficulty.
-    piste_column_1, piste_column_2, piste_column_3 = st.columns(3)
-
-    piste_column_1.metric("Blue pistes", f"{resort['piste_km_blue']:.1f} km")
-    piste_column_2.metric("Red pistes", f"{resort['piste_km_red']:.1f} km")
-    piste_column_3.metric("Black pistes", f"{resort['piste_km_black']:.1f} km")
-
     piste_figure = go.Figure()
 
     piste_figure.add_trace(go.Bar(
@@ -1016,7 +1009,8 @@ def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
     )
     station_data = station_data.dropna(subset=["date"])
 
-    # Compare the selected holiday dates with the same dates in earlier years.
+
+    # Compare the average snow depth for the selected week in earlier years.
     historical_years = sorted(
         [
             year for year in station_data["date"].dt.year.unique()
@@ -1025,7 +1019,7 @@ def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
         reverse=True
     )[:5]
 
-    figure = go.Figure()
+    historical_averages = []
 
     for year in historical_years:
         historical_start = pd.Timestamp(
@@ -1040,7 +1034,7 @@ def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
             freq="D"
         )
 
-        # Keep one value for each day, including missing days as gaps.
+        # Get the snow depth for all seven days of this historical week.
         daily_snow = (
             station_data[station_data["date"].isin(historical_dates)]
             .drop_duplicates(subset=["date"])
@@ -1048,54 +1042,52 @@ def show_snow_check(resort, chance, average, snow_depth, start_date, end_date):
             .reindex(historical_dates)
         )
 
-        if daily_snow.notna().any():
-            figure.add_trace(go.Scatter(
-                x=list(range(1, GOOD_WEEK_DAYS + 1)),
-                y=daily_snow.tolist(),
-                mode="lines+markers",
-                name=str(year)
-            ))
+        # Only compare years with measurements for all seven days.
+        if daily_snow.notna().all():
+            historical_averages.append({
+                "year": int(year),
+                "average_snow": daily_snow.mean()
+            })
 
-    # Add the minimum snow depth that defines a good ski week.
-    figure.add_hline(
-        y=GOOD_SNOW_CM,
-        line_dash="dash",
-        annotation_text=f"Good snow threshold: {GOOD_SNOW_CM} cm"
-    )
+    # Create one point per year and connect the points with a line.
+    figure = go.Figure()
 
-    # Use the selected holiday dates as labels on the horizontal axis.
-    date_labels = [
-        day.strftime("%d %b")
-        for day in pd.date_range(
-            start_date, periods=GOOD_WEEK_DAYS, freq="D"
+    if historical_averages:
+        historical_chart_data = pd.DataFrame(historical_averages)
+        historical_chart_data = historical_chart_data.sort_values("year")
+
+        figure.add_trace(go.Scatter(
+            x=historical_chart_data["year"],
+            y=historical_chart_data["average_snow"],
+            mode="lines+markers",
+            name="Average snow depth",
+            marker=dict(size=10)
+        ))
+
+        # Add the minimum snow depth that defines a good ski week.
+        figure.add_hline(
+            y=GOOD_SNOW_CM,
+            line_dash="dash",
+            annotation_text=f"Good snow threshold: {GOOD_SNOW_CM} cm"
         )
-    ]
 
-    figure.update_layout(
-        title="Daily snow depth in earlier years",
-        xaxis_title="Holiday week",
-        yaxis_title="Measured snow depth (cm)",
-        xaxis=dict(
-            tickmode="array",
-            tickvals=list(range(1, GOOD_WEEK_DAYS + 1)),
-            ticktext=date_labels
-        ),
-        legend_title="Year"
-    )
+        figure.update_layout(
+            title="Average snow depth by year",
+            xaxis_title="Year",
+            yaxis_title="Average snow depth (cm)",
+            xaxis=dict(
+                tickmode="linear",
+                dtick=1
+            )
+        )
 
-    if figure.data:
         st.plotly_chart(figure, use_container_width=True)
-    else:
-        st.info("There are no earlier snow measurements available for these dates.")
 
-    # Explain where the forecast comes from and what the probability means.
-    st.subheader("About this forecast")
-    st.write(
-        f"The chance is calculated by our Random Forest model using historical snow "
-        f"measurements from the weather station assigned to {resort['name']}. "
-        f"The historical average shows how often a good ski week occurred at this station "
-        f"around these dates in earlier years. The forecast is a probability, not a guarantee."
-    )
+    else:
+        st.info(
+            "There are no complete historical snow measurements "
+            "available for these dates."
+        )
 
 
 
