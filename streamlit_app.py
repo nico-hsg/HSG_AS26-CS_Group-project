@@ -969,15 +969,11 @@ def show_sidebar():
 def show_map(resorts, chances, selected_resort_name=None):
     """
     Goal:     The map of Switzerland with one dot per resort.
-    Input:    the (filtered) resorts, and their chances if holiday dates are set
-    Website:  The big map at the top, full width.
-    Returns:  the resort the user clicked, or nothing
+    Input:    the (filtered) resorts, their chances if holiday dates are set,
+              and the name of the resort chosen in the dropdown (shown in blue)
+    Website:  The big map at the top, full width, with the legend below it.
+    Returns:  nothing (the resort is chosen in the dropdown, not by clicking the map)
     """
-    # TODO [NOAH | Task 11]
-    # Hint:      folium with the swisstopo map, and streamlit_folium to show it and read the click.
-    #            Bigger dot = more piste km, grey = no station, traffic light colors with dates.
-    # Done when: clicking a dot opens that resort's card below the map.
-    
 
     # Map creation and swisstopo tiles: initially created by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
     map = folium.Map(
