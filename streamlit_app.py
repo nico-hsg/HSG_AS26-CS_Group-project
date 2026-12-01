@@ -1471,41 +1471,39 @@ if page == "🎿 Holidayplanner":
             travel_date_start
         )
 
-    relevant_columns = [
-        "name",
-        "canton",
-        "base_altitude_m",
-        "summit_altitude_m",
-        "piste_km_total",
-        "lifts"
-    ]
 
-    st.dataframe(filtered_resorts[relevant_columns])
 
-    # Show ranking if holiday dates are selected
+    # Create one table with all resort information.
     if chances is not None:
+        table_resorts = rank_resorts(filtered_resorts, chances)
+    else:
+        table_resorts = filtered_resorts.copy()
+        table_resorts["probability"] = None
 
-        ranked_resorts = rank_resorts(filtered_resorts, chances)
+    # Select and rename the columns for the table.
+    display_table = table_resorts[
+        ["name", "probability", "canton", "piste_km_total", "lifts"]
+    ].rename(columns={
+        "name": "Ski resort",
+        "probability": "Snow probability",
+        "canton": "Canton",
+        "piste_km_total": "Total piste km",
+        "lifts": "Number of lifts"
+    })
 
-        st.subheader("Ranking of ski resorts")
-
-        if ranked_resorts.empty:
-            st.info("No predictions are available for the selected resorts.")
-
-        else:
-            st.dataframe(
-                ranked_resorts[
-                    ["name", "canton", "probability"]
-                ],
-                hide_index=True,
-                # Percent display: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
-                # Show the chance as a percentage (0.37 -> 37%), with a clear column name.
-                column_config={
-                    "probability": st.column_config.NumberColumn(
-                        "Chance of a good ski week", format="percent"
-                    )
-                },
+    # Display the table without row numbers.
+    st.dataframe(
+        display_table,
+        hide_index=True,
+        column_config={
+            "Snow probability": st.column_config.NumberColumn(
+                "Snow probability",
+                format="percent"
             )
+        }
+    )
+
+
 
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
 if page == "📊 About our model":
