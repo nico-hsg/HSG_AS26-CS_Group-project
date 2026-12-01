@@ -850,7 +850,7 @@ def show_map(resorts, chances):
     
     map = folium.Map(
         location=[46.8, 8.2],
-        zoom_start=7,
+        zoom_start=8,
         tiles=None)
 
     folium.TileLayer(
