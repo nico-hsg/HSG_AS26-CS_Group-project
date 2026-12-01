@@ -184,6 +184,53 @@ def label_good_weeks(snow_data):
 # SECTION 3: THE MACHINE LEARNING MODEL (Julian, Task 6 and 7; Jan helps)
 # Website part: the chance in the snow check, and the "About our model" tab.
 # =============================================================================
+# =============================================================================
+# AI USAGE DECLARATION - SECTION 3: MACHINE LEARNING (Julian)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full details (date, what we asked, what we used, what we changed):
+# see GENAI_LOG.md.
+#
+# How AI was used, per function:
+#
+# historical_average():
+#   ChatGPT generated and iteratively refined the historical baseline code.
+#   Julian ran AI-generated tests with synthetic and real snow data,
+#   shared the results and discussed the calculations with ChatGPT.
+#
+# train_model():
+#   ChatGPT generated and iteratively refined the Random Forest training
+#   code, including data preparation, features and model configuration.
+#   Julian ran the suggested experiments, shared the results with ChatGPT
+#   and discussed model choices, limitations and later adjustments.
+#
+# test_model():
+#   ChatGPT generated the model evaluation code, including walk-forward
+#   testing and comparison with a historical baseline.
+#   Julian executed the AI-generated tests, shared the results and
+#   discussed the evaluation methods and findings with ChatGPT.
+#
+# predict_good_week():
+#   ChatGPT generated and refined the prediction logic for one resort.
+#   Julian executed the suggested tests, reviewed the outputs with
+#   ChatGPT and integrated the function into the application.
+#
+# predict_resorts():
+#   ChatGPT generated the code for predicting multiple ski resorts.
+#   Julian tested the predictions and their integration into the app,
+#   sharing the results and discussing issues with ChatGPT.
+#
+# Overall development:
+#   The Python implementations, most test scripts and testing commands
+#   were generated with ChatGPT through multiple conversations and
+#   follow-up prompts. Julian's involvement focused on defining
+#   requirements, executing tests, reporting outputs, questioning
+#   results, understanding the logic and guiding further iterations.
+#
+#   The detailed development process, experiments, revisions and
+#   evaluation results are documented in GENAI_LOG.md and
+#   experiments/README.md.
+# =============================================================================
 
 
 def historical_average(labels, station_code, month, day, prediction_year):
