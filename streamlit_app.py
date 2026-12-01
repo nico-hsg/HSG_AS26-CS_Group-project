@@ -1425,10 +1425,6 @@ if page == "🎿 Holidayplanner":
                 travel_date_end
             )
 
-        else:
-            st.warning(
-                "Please select exactly 7 days within the ski season (December to April)."
-            )
 
   # Display the results
     st.write(
