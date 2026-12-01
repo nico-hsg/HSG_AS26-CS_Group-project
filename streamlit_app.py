@@ -904,7 +904,7 @@ def show_map(resorts, chances):
         radius = map_radius,
         popup = resort["name"], # This code displays the name of the resort when clicking on it's circle on the map
         color = color_circle,
-        fill = True # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
+        fill = True, # It should not only be a circle, but a filled circle for better visibility (especially for the colour) 
         fill_opacity = 1.0
         ).add_to(map)
 
