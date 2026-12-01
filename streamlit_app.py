@@ -1265,54 +1265,56 @@ def show_holidayplanner():
     map_placeholder = st.empty()
 
     selected_resort_name = None
-
     # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
     if chances is not None and not filtered_resorts.empty:
         st.subheader("Check the snow for one resort")
 
         selected_resort_name = st.selectbox(
             "Choose a ski resort",
-            filtered_resorts["name"].tolist()
+            filtered_resorts["name"].tolist(),
+            index=None,
+            placeholder="Select a ski resort"
         )
 
-        selected_resort = filtered_resorts[
-            filtered_resorts["name"] == selected_resort_name
-        ].iloc[0]
+        if selected_resort_name is not None:
+            selected_resort = filtered_resorts[
+                filtered_resorts["name"] == selected_resort_name
+            ].iloc[0]
 
-        # Find this resort's prediction and calculate its historical comparison.
-        selected_prediction = next(
-            (
-                item for item in chances
-                if item["resort_id"] == selected_resort["resort_id"]
-            ),
-            None
-        )
-
-        selected_chance = (
-            None if selected_prediction is None
-            else selected_prediction["probability"]
-        )
-
-        selected_station = selected_resort["station_code"]
-
-        if pd.isna(selected_station):
-            selected_average = None
-        else:
-            selected_average = historical_average(
-                labels,
-                selected_station,
-                travel_date_start.month,
-                travel_date_start.day,
-                travel_date_start.year
+            # Find this resort's prediction and calculate its historical comparison.
+            selected_prediction = next(
+                (
+                    item for item in chances
+                    if item["resort_id"] == selected_resort["resort_id"]
+                ),
+                None
             )
 
-        show_resort_snow_check(
-            selected_resort,
-            selected_chance,
-            selected_average,
-            snow_data,
-            travel_date_start
-        )
+            selected_chance = (
+                None if selected_prediction is None
+                else selected_prediction["probability"]
+            )
+
+            selected_station = selected_resort["station_code"]
+
+            if pd.isna(selected_station):
+                selected_average = None
+            else:
+                selected_average = historical_average(
+                    labels,
+                    selected_station,
+                    travel_date_start.month,
+                    travel_date_start.day,
+                    travel_date_start.year
+                )
+
+            show_resort_snow_check(
+                selected_resort,
+                selected_chance,
+                selected_average,
+                snow_data,
+                travel_date_start
+            )
 
     # Display the map, even if no resort has been selected.
     with map_placeholder.container():
