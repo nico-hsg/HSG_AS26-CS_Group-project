@@ -724,7 +724,7 @@ def travel_time_minutes(starting_place, resort):
         "from": starting_place,
         "to": destination_stop,
         "date": pd.Timestamp.now().strftime("%Y-%m-%d"),
-        "time": "12.00",
+        "time": "12:00",
         "transportations[]": ["train", "bus"],
         "limit": 1,
     }
@@ -744,6 +744,10 @@ def travel_time_minutes(starting_place, resort):
 
     # Read the JSON response as Python data.
     daten = antwort.json()
+
+    if daten["from"]["id"] == daten["to"]["id"]:
+        return 0
+
     verbindungen = daten["connections"]
     if not verbindungen:
         return None
