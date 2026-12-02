@@ -728,9 +728,6 @@ def travel_time_minutes(starting_place, resort):
         "transportations[]": ["train", "bus"],
         "limit": 1,
     }
-# Outlook (not part of this version): show matching public transport stops as the user
-# starts typing a location, and let them select the intended stop from the suggestions.
-# Use the selected stop's ID for travel-time requests to avoid ambiguous place names.
 
 
     # Send the request with a 15-second connection and read timeout.
@@ -744,10 +741,10 @@ def travel_time_minutes(starting_place, resort):
 
     # Read the JSON response as Python data.
     daten = antwort.json()
-    if daten["from"]["id"] is not None:
-
-        if daten["from"]["id"] == daten["to"]["id"]:
-            return 0
+    von = daten.get("from") or {}
+    nach = daten.get("to") or {}
+    if von.get("id") is not None and von.get("id") == nach.get("id"):
+        return 0
 
     verbindungen = daten["connections"]
     if not verbindungen:
@@ -758,6 +755,10 @@ def travel_time_minutes(starting_place, resort):
 
     minuten = (ankunft - abfahrt)//60 
     return minuten
+
+# Outlook (not part of this version): show matching public transport stops as the user
+# starts typing a location, and let them select the intended stop from the suggestions.
+# Use the selected stop's ID for travel-time requests to avoid ambiguous place names.
    
 
 
