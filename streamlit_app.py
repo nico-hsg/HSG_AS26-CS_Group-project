@@ -830,9 +830,7 @@ def rank_resorts(resorts, chances):
 # How AI was used, per function:
 # show_sidebar():
 #   ChatGPT suggested suitable Streamlit functions for the filters and explained
-#   how to use help texts. Noah implemented these parts himself. ChatGPT created
-#   the station input validation and the travel date input, which Noah reviewed.
-#   Noah implemented the travel date validation himself, and ChatGPT reviewed it.
+#   how to use help texts. Noah implemented these parts himself. 
 
 # show_map():
 #   ChatGPT recommended and created the Folium map and the initial map setup.
@@ -927,9 +925,6 @@ def show_sidebar():
         sorted(load_resorts()["canton"].unique()),
         help="Select the Swiss cantons in which you would like to go skiing. Only ski resorts in the selected cantons will be shown. If you leave this field empty, all cantons will be considered.")
 
-    
-    
-    # The user selects the start and end date of the holiday in one date range field: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
 
     # The user only picks the first day of the holiday; the end is always 6 days later (one ski week of 7 days).
     st.session_state.setdefault("holiday_range", ())
