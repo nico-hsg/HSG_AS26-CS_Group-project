@@ -744,6 +744,7 @@ def travel_time_minutes(starting_place, resort):
 
     # Read the JSON response as Python data.
     daten = antwort.json()
+    if daten["from"]["id"] is not None:
 
     if daten["from"]["id"] == daten["to"]["id"]:
         return 0
