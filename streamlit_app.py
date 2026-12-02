@@ -746,7 +746,7 @@ def travel_time_minutes(starting_place, resort):
     daten = antwort.json()
     if daten["from"]["id"] is not None:
 
-    if daten["from"]["id"] == daten["to"]["id"]:
+        if daten["from"]["id"] == daten["to"]["id"]:
         return 0
 
     verbindungen = daten["connections"]
