@@ -1036,7 +1036,7 @@ def show_map(resorts, chances, selected_resort_name=None):
         fill_opacity=1.0    
         ).add_to(map)
 
-    folium_static(map, width=None, height=400) # This code ensures the width and height of the map when displayed later on
+    folium_static(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
     # Map legend: created by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed and adjusted by Noah. See GENAI_LOG.md.
     st.subheader("Map legend")
