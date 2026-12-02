@@ -1335,11 +1335,8 @@ def show_holidayplanner():
      # Tell the user what to do as long as no holiday dates have been chosen
     if travel_date_start is None:
         st.info(
-            "Please enter the first day of your holiday in the sidebar to see "
-            "the snow probability predictions for the ski resorts. "
-            "You can also optionally use additional filters, such as travel "
-            "time (including your preferred travel time and train station) "
-            "and the canton filter, to narrow down the results.")
+            "Please enter the first day of your holiday in the sidebar to see the snow probability predictions for the ski resorts. " \
+            "You can also optionally use additional filters, such as travel time (including your preferred travel time and train station) and the canton filter, to narrow down the results.")
 
   # Display the amount of resorts that match the filters out of all resorts in our data
     st.write(
