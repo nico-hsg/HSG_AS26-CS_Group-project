@@ -747,7 +747,7 @@ def travel_time_minutes(starting_place, resort):
     if daten["from"]["id"] is not None:
 
         if daten["from"]["id"] == daten["to"]["id"]:
-        return 0
+            return 0
 
     verbindungen = daten["connections"]
     if not verbindungen:
