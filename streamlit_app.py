@@ -33,7 +33,7 @@ from data import load_stations, load_snow_depth, load_weather, load_resorts, lin
 import folium
 from streamlit_folium import folium_static
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
-
+from datetime import timedelta
 
 # =============================================================================
 # SECTION 0: SETTINGS (Fabio)
@@ -930,39 +930,30 @@ def show_sidebar():
     
     
     # The user selects the start and end date of the holiday in one date range field: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
+
+    # The user only picks the first day of the holiday; the end is always 6 days later (one ski week of 7 days).
     st.session_state.setdefault("holiday_range", ())
+    travel_date_start = st.sidebar.date_input(
+        label="First day of your holiday week",
+        value=None,
+        format="DD.MM.YYYY",
+        help="A ski week is always 7 days long. We add the other 6 days automatically.")
 
-    holiday_dates = st.sidebar.date_input(
-    label="Holiday dates",
-    key="holiday_range",
-    format="DD.MM.YYYY")
-
-    # Only assign the dates once the user has selected both dates: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
-    if isinstance(holiday_dates, (tuple, list)) and len(holiday_dates) == 2:
-        travel_date_start = holiday_dates[0]
-        travel_date_end = holiday_dates[1]
+    if travel_date_start is not None:
+        travel_date_end = travel_date_start + timedelta(days=6)
+        st.sidebar.caption(f"Your week: {travel_date_start:%d.%m.%Y} to {travel_date_end:%d.%m.%Y}")
     else:
-        travel_date_start = None
         travel_date_end = None
     
 
-    # Here we check whether the date input is valid. The check consists of two parts. If any of these checks fail, we display a warning message to the user and ask them to select a valid date range
+    # Here we check whether the date input is valid. If the checks fails, we display a warning message to the user and ask them to select a valid date range
     if travel_date_start is not None and travel_date_end is not None: # The check should only take place, if the user has already entered travel dates
     
-        date_error = False # This variable is used to keep track of whether any of the checks have failed. If all checks pass, we display a success message to the user
-
-        # First check: Are both dates within the ski season?
+        # Are both dates within the ski season?
         if travel_date_start.month not in SEASON_MONTHS or travel_date_end.month not in SEASON_MONTHS:
             st.sidebar.warning("Please select a date within the skiseason (December to April)")
-            date_error = True
-
-        # Second check: Is the selected date range exactly 7 days long?
-        if (travel_date_end - travel_date_start).days != 6:
-            st.sidebar.warning("Please select a date range that is exactly 7 days long")
-            date_error = True
-
-        # Only show the success message if no problems were found.
-        if date_error == False:
+        
+        else:
             st.sidebar.success("You have selected a valid date range for your holiday")
 
 
@@ -1346,6 +1337,9 @@ def show_holidayplanner():
                 travel_date_end
             )
 
+    # Tell the user what to do as long as no holiday dates have been chosen
+    if travel_dates_start is None:
+        st.info("Please enter the first day of your holiday in the sidebar to see the snow probability predictions for the ski resorts.")
 
   # Display the amount of resorts that match the filters out of all resorts in our data
     st.write(
