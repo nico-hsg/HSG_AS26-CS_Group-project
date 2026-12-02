@@ -1275,6 +1275,10 @@ def show_holidayplanner():
     relevant_station_codes = resorts["station_code"].dropna().unique()
 
     snow_data_list = []
+    
+    # Show a message while the snow data is loading
+    loading_message = st.empty()
+    loading_message.info("Please wait a moment while we load the snow data. This may take a few seconds.")
 
     # Creation of the progress bar, so that the user's see that the programm is working and did not freeze
     progress_bar = st.progress(0)
@@ -1293,7 +1297,9 @@ def show_holidayplanner():
 
         progress_bar.progress((i + 1) / len(relevant_station_codes))
 
+    # Clear the progress bar and loading message after the snow data has been successfully loaded
     progress_bar.empty()
+    loading_message.empty()
 
     # Create good-week labels. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     if len(snow_data_list) == 0:
