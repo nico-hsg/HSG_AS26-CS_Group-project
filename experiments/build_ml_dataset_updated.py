@@ -1,16 +1,39 @@
-
-# Snow-Proof: Updated ML dataset creation
+# =============================================================================
+# SNOW-PROOF - UPDATED ML DATASET CREATION
+# AI USAGE DECLARATION (Julian)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full AI usage details: see ../GENAI_LOG.md.
 #
-# Original Python code from the PowerShell command used
-# on 19 November 2026.
+# This script preserves the original AI-generated dataset-update code
+# executed on 19 November 2026.
 #
-# Originally executed using a PowerShell here-string
-# piped directly into Python.
+# ChatGPT generated the Python implementation through discussions
+# and follow-up requests. Julian executed the code locally in VS Code,
+# shared the results with ChatGPT, asked questions and worked with
+# ChatGPT to verify and interpret the output.
 #
-# Creates ml_dataset_updated.csv by combining:
-# - ml_dataset.csv
-# - ml_test_2024_2025.csv
-# - newly generated winter labels for 2025-2026
+# The original code was executed using a PowerShell here-string
+# piped directly into Python, rather than from a standalone file.
+# It was subsequently archived as this Python script for
+# documentation and reproducibility.
+#
+# The script combines the original ML dataset, the separate
+# 2024-2025 evaluation labels and newly generated weekly labels
+# for winter 2025/26. It uses the project's existing data-loading
+# and good-week labelling functions.
+#
+# ChatGPT generated the merging, overlap checking, duplicate
+# removal, validation and CSV export code.
+# The original snow-depth measurements come from MeteoSwiss,
+# not from AI.
+#
+# The resulting dataset is used for the updated app model.
+# Updating the training data does not, by itself, establish
+# improved predictive performance.
+#
+# See README.md for data sources, methodology, results
+# and reproduction instructions.
 #
 # Required inputs:
 # - ml_dataset.csv
@@ -23,6 +46,7 @@
 # Running this script writes ml_dataset_updated.csv
 # to the current working directory.
 # Do not execute without checking the output path.
+# =============================================================================
 
 
 import pandas as pd
