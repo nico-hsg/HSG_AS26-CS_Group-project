@@ -3,7 +3,7 @@
 # AI USAGE DECLARATION - ML DEVELOPMENT AND TESTING (Julian)
 # =============================================================================
 # Tool and model: ChatGPT (OpenAI), model GPT-6.
-# Full details (dates, prompts, code used, tests and Julian's contribution):
+# Full details (dates, AI requests, generated code, tests and Julian's contribution):
 # see ../GENAI_LOG.md.
 #
 # This file documents the original iterative development and testing
