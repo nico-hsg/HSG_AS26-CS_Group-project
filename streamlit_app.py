@@ -902,7 +902,7 @@ def show_sidebar():
             vorschlaege, station_success = check_starting_place(starting_place)
 
             if station_success == 1:
-                st.sidebar.success("We have found a valid starting location.")
+                st.sidebar.success("We have found a starting location.")
 
                 max_travelminutes = st.sidebar.slider(
                     "Maximum travel time (minutes)",
