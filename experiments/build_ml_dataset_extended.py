@@ -1,14 +1,35 @@
 
-# Snow-Proof: Historical dataset creation
+# =============================================================================
+# SNOW-PROOF - HISTORICAL DATASET CREATION
+# AI USAGE DECLARATION (Julian)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full AI usage details: see ../GENAI_LOG.md.
 #
-# Original code from interactive Python terminal experiments
-# conducted on 18 November 2026.
+# This script preserves the original historical-data experiments
+# performed interactively in the VS Code Python console on
+# 18 November 2026.
 #
-# Includes exploratory data checks and Tests 23-26.
-# Test 26 created ml_dataset_extended.csv.
+# ChatGPT generated the Python code through multiple conversations
+# and follow-up requests. Julian executed the suggested commands
+# locally, shared results and errors with ChatGPT, asked questions
+# and discussed the subsequent experiments and findings.
 #
-# Originally executed step by step in the VS Code Python terminal.
-# Archived afterwards as a single Python file for documentation.
+# The original work included exploratory data-quality checks and
+# Tests 23-26, which extended the historical ML dataset back to 2000.
+# These experiments were originally executed step by step rather
+# than as one complete Python script.
+#
+# The code was subsequently preserved in this standalone archive
+# for documentation and reproducibility. The resulting dataset
+# was verified against the original labelled observations.
+#
+# The raw snow measurements originate from MeteoSwiss, not from AI.
+# ChatGPT assisted with the code used to process, validate and
+# combine these measurements into a model-ready dataset.
+#
+# Test 26 creates ml_dataset_extended.csv.
+# For the experimental methodology and results, see README.md.
 #
 # Required inputs:
 # - snowproof.db
@@ -18,6 +39,7 @@
 # Running this script writes ml_dataset_extended.csv
 # to the current working directory.
 # Do not execute without checking the output path.
+# =============================================================================
 
 
 import sqlite3
