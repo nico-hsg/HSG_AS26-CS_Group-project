@@ -1,4 +1,49 @@
-﻿from pathlib import Path
+
+# =============================================================================
+# SNOW-PROOF - EXPERIMENT REPRODUCTION RUNNER
+# AI USAGE DECLARATION (Julian)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full AI usage details: see ../GENAI_LOG.md.
+#
+# This script was developed with ChatGPT to reproduce the archived
+# Snow-Proof ML experiments safely and consistently.
+#
+# ChatGPT generated the Python implementation and helped with
+# troubleshooting and verification through follow-up conversations.
+# Julian executed the suggested commands locally in VS Code,
+# reported outputs and errors, asked questions and reviewed
+# the results with ChatGPT.
+#
+# The runner copies the required files into a temporary directory,
+# prepares a temporary Streamlit app copy for safe imports,
+# rebuilds a local SQLite database from archived snow measurements,
+# and executes the four historical experiment scripts.
+#
+# The original project files are not modified by this runner.
+# The archived experiment scripts are executed without changing
+# their Python source code.
+#
+# The historical snow measurements originate from MeteoSwiss,
+# not from AI.
+#
+# On 30 November 2026, the four archived scripts completed
+# successfully in the prepared local environment.
+# Additional manual comparisons using pandas.DataFrame.equals()
+# confirmed that the three main reconstructed datasets matched
+# the archived versions in column order, row order and values.
+# These comparisons are not implemented in this runner itself.
+#
+# This verification does not establish full application testing,
+# independent installation reproducibility or scientific validity
+# of all model predictions.
+#
+# See README.md for the reproduction procedure, results
+# and limitations.
+# =============================================================================
+
+
+from pathlib import Path
 import ast
 import shutil
 import sqlite3
