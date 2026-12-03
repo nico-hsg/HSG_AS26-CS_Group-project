@@ -950,7 +950,7 @@ def show_sidebar():
             st.sidebar.warning("Please select a date within the skiseason (December to April)")
         
         else:
-            st.sidebar.success("You have selected a valid date range for your holiday")
+            st.sidebar.success("You have successfully selected a date within the skiseason for your holiday")
 
 
     return starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end
