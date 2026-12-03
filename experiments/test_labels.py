@@ -1,3 +1,38 @@
+
+# =============================================================================
+# AI USAGE DECLARATION - ML DEVELOPMENT AND TESTING (Julian)
+# =============================================================================
+# Tool and model: ChatGPT (OpenAI), model GPT-6.
+# Full details (dates, prompts, code used, tests and Julian's contribution):
+# see ../GENAI_LOG.md.
+#
+# This file documents the original iterative development and testing
+# of Snow-Proof's good-week labels and machine learning model.
+#
+# ChatGPT generated the Python implementations and the majority of the
+# numbered test blocks through multiple conversations and follow-up prompts.
+# This includes data preparation, label validation, exploratory analysis,
+# logistic regression, Random Forest models, feature comparisons,
+# historical baselines, model evaluation and dataset generation.
+#
+# Julian guided the development through questions and discussions,
+# executed the AI-generated code and tests locally in VS Code,
+# shared outputs and errors with ChatGPT, and worked with ChatGPT
+# to interpret results, investigate problems and plan further tests.
+#
+# The tests were developed and extended incrementally rather than
+# generated in a single prompt. Earlier experiments, including
+# unsuccessful approaches, were retained to document the process.
+#
+# Individual functions are additionally identified below.
+# The numbered test blocks are covered by this declaration unless
+# a more specific attribution is provided.
+#
+# See README.md in this folder for the experimental methodology,
+# results, limitations and reproduction instructions.
+# =============================================================================
+
+
 import pandas as pd
 from data import load_snow_depth, load_stations
 from streamlit_app import train_model
