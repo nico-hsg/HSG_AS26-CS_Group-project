@@ -3,6 +3,10 @@
 > **Development archive | November 2026**  
 > This folder documents the development of Snow-Proof's historical snow-reliability model. It preserves exploratory experiments, unsuccessful approaches, intermediate datasets and scripts used to recreate them. Some short interactive experiments were not retained as standalone numbered code blocks; Section 11 identifies these gaps explicitly. It is **not** the source of the live Streamlit user interface.
 
+**AI assistance disclosure:** The machine learning development documented in this archive was carried out with extensive assistance from ChatGPT (OpenAI). ChatGPT generated substantial parts of the Python code, experimental tests, data-processing procedures and technical explanations. Julian guided the work through follow-up questions, executed the generated code locally in VS Code, shared results and errors, and discussed findings and limitations with ChatGPT. The historical experiments were later archived and checked for reproducibility with further AI assistance.
+
+This README was also drafted with ChatGPT and iteratively reviewed and refined section by section, using the archived code, experimental results and original development conversations. Julian reviewed the document, questioned unclear or inconsistent statements, and worked with ChatGPT to correct and clarify the documentation. Detailed AI usage is recorded in the project's `GENAI_LOG.md` and in the relevant Python source files.
+
 ## Contents
 
 1. [Purpose and key findings](#1-purpose-and-key-findings)
@@ -388,7 +392,5 @@ The following condensed index helps reviewers locate the original work without r
 - `build_ml_dataset_updated.py`: read existing labels, create winter 2025/26 labels from the archived daily measurements, verify 432 overlaps without conflicting labels, remove duplicate station-weeks and write `ml_dataset_updated.csv` (30,218 examples).
 
 ---
-
-**AI assistance disclosure:** The ML-related Python code was developed iteratively with extensive support from ChatGPT, including substantial AI-generated code, testing, debugging and model evaluation. The code was discussed and run locally step by step, with results reviewed and subsequent decisions discussed throughout the development process. ChatGPT also helped reconstruct the historical experiment archive and generate `run_experiments.py`. This README was drafted by ChatGPT and then reviewed and refined chapter by chapter. The team remains responsible for understanding the code, verifying the results and interpreting the limitations. Further details of the AI use, including the distinction between the historical experiments and the later archive runner, belong in the project’s `GENAI_LOG.md` and relevant code annotations according to course requirements.
 
 **Evidence basis:** Archived original Python scripts (`test_labels.py`, `ml_experiments.py`, the two `build_*.py` files) and their successful reproduction logs dated November 30, 2026. The reconstruction of the **missing test numbering** also relies on the original development conversations from 15 and 18 November 2026; such conversation-based details are explicitly identified in Section 11 and should not be mistaken for newly rerun source-code tests. The caveats identify where comparison and reproduction scope are narrower than general claims about model quality.
