@@ -104,6 +104,32 @@ for path in required:
 print("Temporary working folder:", work)
 print("Files copied:", len(required))
 
+# Restore the original resort-station mapping for historical experiments.
+# Commit 2e96850 (30 November 2026) introduced an Arosa Lenzerheide
+# override, which changed the station selection in Test 43.
+# This adjustment affects only the temporary data.py copy.
+data_path = work / "data.py"
+data_code = data_path.read_text(encoding="utf-8")
+
+original_override = 'STATION_OVERRIDES = {"Arosa Lenzerheide": "ARO"}'
+historical_override = "STATION_OVERRIDES = {}"
+
+if data_code.count(original_override) != 1:
+    raise RuntimeError(
+        "Expected Arosa Lenzerheide override not found exactly once."
+    )
+
+data_code = data_code.replace(
+    original_override,
+    historical_override,
+    1
+)
+
+ast.parse(data_code)
+data_path.write_text(data_code, encoding="utf-8")
+
+print("Historical station mapping restored in temporary data.py.")
+
 
 # Prepare the temporary Streamlit app for importing
 app_path = work / "streamlit_app.py"
