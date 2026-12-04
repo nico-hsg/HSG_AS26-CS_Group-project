@@ -51,6 +51,7 @@ data and only downloads what is new.
 | `data.py` | Loading the data from the APIs, and the SQLite database |
 | `resorts.csv` | Our list of 20 ski resorts (coordinates, altitudes, piste km, lifts), with a source for every row |
 | `ml_dataset_updated.csv` | The training data of the model: one row per station and week, with the good-week label |
+| `experiments/` | Our archived machine learning experiments, model comparisons, historical datasets, and instructions to reproduce the results (see `experiments/README.md`) |
 | `model_results_maker.py` | Runs the model test once and saves the results to `model_results.csv` |
 | `model_results.csv` | The saved test results, shown on the "About our model" page |
 | `requirements.txt` | The Python packages the app needs |
@@ -87,7 +88,7 @@ A random forest predicts the chance of a good ski week from four inputs: the wea
 month and day the week starts. We test it with walk-forward testing: for each test year from 2020 to 2023, the model
 only learns from the years before and predicts the year it has never seen. In each round we compare it with the
 historical average of the same station and time of the season, using the Brier score (lower is better). To repeat the
-test after a change to the model, run `python model_results_maker.py`.
+test after a change to the model, run `python model_results_maker.py`. We chose the Random Forest after testing simpler models, including logistic regression, and comparing them with historical averages. It performed better than logistic regression in our early experiments, but historical baselines were sometimes better in later tests. We kept the Random Forest to meet the course's machine learning requirement and documented these limitations and comparisons in `experiments/README.md`.
 
 ## Team and AI use
 
