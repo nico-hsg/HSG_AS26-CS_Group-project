@@ -1,7 +1,7 @@
 """
 Snow-Proof: where will the snow be good for your ski holiday?
 
-The app shows Swiss ski resorts on a map. The user clicks a resort, sees its slopes, and checks
+The app shows Swiss ski resorts on a map. The user chooses a resort, sees its slopes, and checks
 the chance of a "good ski week" for their holiday dates. A good ski week means at least 50 cm of
 measured snow depth on average over 7 days in a row at the station next to the resort. The chance comes from our
 own machine learning model, and we always compare it with the simple historical average.
@@ -707,9 +707,9 @@ def check_starting_place(starting_place):
 @st.cache_data(ttl=3600)
 def travel_time_minutes(starting_place, resort):
     """
-    Goal:     How long the trip by public transport takes from the user's city / village.
-    Input:    starting_place (e.g. "Zurich"), one resort with transport_stop
-    Website:  "Travel time" in the resort card, and the travel time filter.
+    Goal:     How long the trip by public transport takes from the user's nearest train station.
+    Input:    starting_place (e.g. "Zürich HB"), one resort with transport_stop
+    Website:  The travel time filter in the sidebar.
     Returns:  minutes, or nothing if the place is unknown
     """
     destination_stop = resort["transport_stop"]
@@ -766,8 +766,8 @@ def travel_time_minutes(starting_place, resort):
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
     """
     Goal:     Keep only the resorts that match the user's filters. All filters are optional.
-    Input:    the resorts, the chosen cantons, the city / village, the max travel time
-    Website:  Which dots stay on the map, and "14 of 23 resorts match".
+    Input:    the resorts, the chosen cantons, the nearest train station, the max travel time
+    Website:  Which dots stay on the map, and "14 of 20 resorts match your filters".
     Returns:  the filtered resorts table
     """
     filtered = resorts.copy()
@@ -872,8 +872,8 @@ def rank_resorts(resorts, chances):
 def show_sidebar():
     """
     Goal:     The optional filters on the left side.
-    Website:  Sidebar: city / village, canton, max travel time, holiday dates
-    Returns:  what the user chose (e.g. a dictionary)
+    Website:  Sidebar: nearest train station, max travel time, cantons, first day of the holiday week
+    Returns:  the station, the cantons, the max travel time, and the first and last day of the holiday week
     """
     st.sidebar.subheader("Filters for your trip")
 
@@ -927,6 +927,7 @@ def show_sidebar():
         help="Select the Swiss cantons in which you would like to go skiing. Only ski resorts in the selected cantons will be shown. If you leave this field empty, all cantons will be considered.")
 
 
+    # First-day date input (the end is added automatically): written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request; integrated by Noah. See GENAI_LOG.md.
     # The user only picks the first day of the holiday; the end is always 6 days later (one ski week of 7 days).
     travel_date_start = st.sidebar.date_input(
         label="First day of your holiday week",
@@ -1644,11 +1645,6 @@ def show_about_us():
 # Website part: the navigation and the order of everything on each page. This is the code that actually runs.
 # =============================================================================
 
-# TODO [FABIO | Task 12]
-# Goal:      On the Holidayplanner, train the model once, and when the user has chosen valid dates,
-#            show the chance per resort (predict_resorts) and the ranked list (rank_resorts).
-# Done when: a user can pick a resort, enter dates and see the chance, without errors.
-
 # The following section codes the overall user interface. Each Subsite of the overall website is divided by if page == xy
 st.set_page_config(page_title="Snow-Proof", page_icon="🏔️", layout="wide")
 
@@ -1690,8 +1686,8 @@ if page == "🏠 Home":
     st.header("How to use Snow-Proof")
     st.markdown(
         "1. Open the **Holidayplanner** in the menu on the left.\n"
-        "2. Optional: enter your hometown, the cantons you like and how long you want to travel.\n"
-        "3. Choose your holiday week (7 days between December and April).\n"
+        "2. Optional: enter your nearest train station, how long you want to travel and the cantons you like.\n"
+        "3. Choose the first day of your holiday week (between December and April).\n"
         "4. Look at the resorts on the map and compare them.\n"
         "5. Read **About our model** to see how we calculate the chance and how good it is."
     )
