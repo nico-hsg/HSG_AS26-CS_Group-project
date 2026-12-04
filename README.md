@@ -15,7 +15,7 @@ from **our own machine learning model**, which we always compare with the simple
 | Page | What you can do |
 |---|---|
 | Home | Read what Snow-Proof is for and how to use it |
-| Holidayplanner | Filter the resorts by canton and by travel time by public transport from your hometown, choose your holiday week, and see the resorts on a map of Switzerland |
+| Holidayplanner | Filter the resorts by canton and by travel time by public transport from your nearest train station, and choose the first day of your holiday week. The map colors each resort by its chance of a good ski week, and a table ranks them. Choose a resort in the dropdown for its snow check: piste km by difficulty, the chance next to the historical average, and the snow depth of the same week in past years |
 | About our model | See how the model works, how we tested it, and how it compares with the historical average (chart and table) |
 | About us | The team and how we used AI |
 
