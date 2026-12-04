@@ -297,9 +297,16 @@ The runner:
 1. Checks that the files it needs are present.
 2. Copies the archived scripts and shared dependencies into a **new temporary folder**.
 3. In the temporary copy of `streamlit_app.py` only, protects the app's UI section with `if __name__ == "__main__":` so importing ML functions does not launch the UI. It uses a specific marker in the current source and checks syntax before running. **The project's real app is never modified.**
-4. Rebuilds temporary `snowproof.db` from `historical_snow_depth_2000_2026.csv`; marks temporary source records so no new MeteoSwiss downloads are requested by the archived tests.
-5. Runs, in order, `ml_experiments.py`, `test_labels.py`, `build_ml_dataset_extended.py`, `build_ml_dataset_updated.py`.
-6. Saves a separate log for each script within that temporary folder, prints its path and stops if a script exits with an error.
+4. In the temporary copy of `data.py`, disables the Arosa Lenzerheide station override to restore the original resort-station mapping used during ML development. The current application and original project files remain unchanged.
+5. Rebuilds temporary `snowproof.db` from `historical_snow_depth_2000_2026.csv`; marks temporary source records so no new MeteoSwiss downloads are requested by the archived tests.
+6. Runs, in order, `ml_experiments.py`, `test_labels.py`, `build_ml_dataset_extended.py`, `build_ml_dataset_updated.py`.
+7. Saves a separate log for each script within that temporary folder, prints its path and stops if a script exits with an error.
+
+### Historical station-mapping compatibility
+
+On 30 November 2026, commit `2e96850` introduced an override assigning Arosa Lenzerheide to station `ARO` instead of `ALV`. This was a correction for the current application, but the archived `test_labels.py` selects additional training stations from the resort-station mapping (Test 43). As a result, the later change excluded `ALV` when reproducing the original experiments.
+
+To preserve the historical results without rewriting the original experiment scripts, `run_experiments.py` disables this override **only in its temporary copy of `data.py`**. The current application retains the corrected mapping. After this adjustment, all four scripts completed successfully on 4 December 2026, reproducing the expected dataset sizes of **23,046** and **48,926** examples, with zero missing original examples and zero conflicting labels in the extended-dataset checks. A new full `DataFrame.equals()` comparison was not performed during this verification.
 
 **Important safety warning:** Do **not** run the original builder and test scripts directly from the project root to reproduce these checks. They write CSV files to the current working directory and could overwrite active project datasets. Use the runner, which isolates writes.
 
