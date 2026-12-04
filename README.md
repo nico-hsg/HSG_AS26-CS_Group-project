@@ -89,6 +89,7 @@ month and day the week starts. We test it with walk-forward testing: for each te
 only learns from the years before and predicts the year it has never seen. In each round we compare it with the
 historical average of the same station and time of the season, using the Brier score (lower is better). To repeat the
 test after a change to the model, run `python model_results_maker.py`. 
+
 We chose the Random Forest after testing simpler models, including logistic regression, and comparing them with historical averages. It performed better than logistic regression in our early experiments, but historical baselines were sometimes better in later tests. We kept the Random Forest to meet the course's machine learning requirement and documented these limitations and comparisons in `experiments/README.md`.
 
 ## Team and AI use
