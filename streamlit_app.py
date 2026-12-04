@@ -928,7 +928,6 @@ def show_sidebar():
 
 
     # The user only picks the first day of the holiday; the end is always 6 days later (one ski week of 7 days).
-    st.session_state.setdefault("holiday_range", ())
     travel_date_start = st.sidebar.date_input(
         label="First day of your holiday week",
         value=None,
