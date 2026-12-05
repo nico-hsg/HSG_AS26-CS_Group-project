@@ -1732,6 +1732,7 @@ if page == "🎿 Holidayplanner":
     show_holidayplanner()
 
 
+# "About our model" menu entry and the two About page calls: first draft by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request; revised by Fabio. See GENAI_LOG.md.
 # Here we code the "About our model" section. It reads the saved test results instead of training the model.
 if page == "📊 About our model":
     results = load_model_results()
