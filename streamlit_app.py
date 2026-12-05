@@ -1268,6 +1268,22 @@ def get_labels(snow_data):
 
 
 def show_holidayplanner():
+    """
+    Goal:
+        Show ski resorts and their snow predictions to help users
+        choose where to spend their ski holiday.
+
+    Input:
+        The user's filters and holiday dates from show_sidebar().
+
+    Website:
+        Displays a map and table of ski resorts, snow predictions,
+        filters and detailed information about selected resorts.
+
+    Returns:
+        Nothing. Displays the page directly in Streamlit.
+    """
+    
     st.title("🎿 Holidayplanner")
 
     st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
