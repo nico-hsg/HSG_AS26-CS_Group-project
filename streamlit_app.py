@@ -20,6 +20,9 @@ How this file is organised (top to bottom, in the order the app needs it):
 
 Section 1 lives in data.py. Every function has a docstring with its goal, the part of the
 website it serves, and what it returns.
+
+Skeleton (section headings, function names, docstring template) by Claude Code (Anthropic), model
+Claude Opus 5.5; see GENAI_LOG.md.
 """
 
 import streamlit as st
@@ -835,8 +838,8 @@ def rank_resorts(resorts, chances):
 
 # show_map():
 #   ChatGPT recommended and created the Folium map and the initial map setup.
-#   Noah reviewed the code and adjusted the zoom level. ChatGPT also implemented
-#   the swisstopo map tiles, which Noah checked.
+#   Noah reviewed the code and adjusted the zoom level. Noah implemented the
+#   swisstopo map tiles himself, with the support of ChatGPT's suggested implementation.
 #
 #   ChatGPT created the loop and connected the machine learning predictions
 #   to the map. Noah reviewed this connection and implemented the circle
@@ -967,7 +970,8 @@ def show_map(resorts, chances, selected_resort_name=None):
     Returns:  nothing (the resort is chosen in the dropdown, not by clicking the map)
     """
 
-    # Map creation and swisstopo tiles: initially created by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah. See GENAI_LOG.md.
+    # Map creation: initially created by ChatGPT (OpenAI), model GPT-6, at Noah's request; checked by Noah.
+    # swisstopo tiles: implemented by Noah with the support of ChatGPT (OpenAI), model GPT-6. See GENAI_LOG.md.
     map = folium.Map(
         location=[46.8, 8.2],       # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
         zoom_start=8,               # This zoom level ensures the appropiate zoom of the map when loaded
