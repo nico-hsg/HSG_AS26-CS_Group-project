@@ -79,6 +79,14 @@ Each row has a type. **Code**: AI wrote code that is (or was) in the project. **
 | 05.12.2026 | Content | Fabio | Claude Code (Claude Opus 5.5) | Check our own AI reflection for grammar and honesty, and phrase the conclusion from my points | Corrected grammar and wording, a more precise sentence about the model results, and the wording of the conclusion | Wrote the reflection with the team (content, examples, structure), decided what the conclusion says, and checked that the final text matches what we experienced |
 | 28.11.–05.12.2026 | Content | Fabio | Claude Code (Claude Opus 5.5) | Revise our whole GenAI documentation: add a Type column (Code / Content / Aid), check that every Code row has a marker in the code, make the "Starting point" paragraph accurate, add the discarded UI prototype, and copy the final reflection into this log | The Type column and its explanation, the missing markers and rows, the revised paragraph and the copied reflection | Decided on the Type column and what is honest to claim, checked every row against what really happened |
 
+## References (APA 7)
+
+The AI tools named in the code markers and in this log:
+
+- Anthropic. (2026). *Claude Code* (Claude Opus 5.5 version) [Large language model]. https://claude.com/claude-code
+- OpenAI. (2026). *ChatGPT* (GPT-6 version) [Large language model]. https://chatgpt.com
+- OpenAI. (2026). *Codex* (Astra 6.1 version) [Large language model]. https://chatgpt.com/codex
+
 ## Reflection (for the video)
 
 The same text is on the "About us" page of the app.

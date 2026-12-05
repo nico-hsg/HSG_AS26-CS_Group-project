@@ -95,3 +95,4 @@ We chose the Random Forest after testing simpler models, including logistic regr
 
 Each team member's contributions are in `CONTRIBUTIONS.md`. Every use of generative AI is listed in `GENAI_LOG.md`, and
 where AI helped write code, a declaration at the top of the file or section says how.
+The reference list for these AI tools (APA 7) is at the end of the log in `GENAI_LOG.md`.

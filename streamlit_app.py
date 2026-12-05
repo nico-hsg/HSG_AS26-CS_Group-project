@@ -1707,7 +1707,7 @@ def show_about_us():
     st.markdown(
         "- **Generative AI:** ChatGPT (OpenAI, GPT-6), Codex (OpenAI, Astra 6.1), Claude Code (Anthropic, "
         "Claude Opus 5.5), for explanations, debugging, code drafts, tests, the video script and cutting the video. "
-        "AI-written code is cited in the source code, and every use is in GENAI_LOG.md.\n"
+        "AI-written code is cited in the source code; every significant use and the APA references are in GENAI_LOG.md.\n"
         "- **Data and APIs:** MeteoSwiss Open Data, transport.opendata.ch, swisstopo, resort websites\n"
         "- **Software:** Python, Streamlit, pandas, scikit-learn, folium, plotly, requests, SQLite, GitHub, VS Code"
     )
