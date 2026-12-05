@@ -664,6 +664,8 @@ def predict_resorts(model, resorts, start_date, end_date):
 #   The assistant ran isolated tests with controlled examples and live checks of the transport API.
 # =============================================================================
 
+# Location search: first version, input handling and error messages developed with help from
+# ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
 def check_starting_place(starting_place):
     """
     Find matching public transport stops for the entered place.
@@ -704,6 +706,8 @@ def check_starting_place(starting_place):
     return vorschlaege, station_success
 
 
+# Travel-time function: code review, corrections and simplification suggestions by
+# ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
 # Cache line: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
 # Remember each answer for one hour, so the travel filter does not ask the transport API again
 # for all resorts every time the user changes another filter.
@@ -766,6 +770,7 @@ def travel_time_minutes(starting_place, resort):
 
 
 
+# Travel-filter loop: suggested by ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
     """
     Goal:     Keep only the resorts that match the user's filters. All filters are optional.
@@ -792,6 +797,7 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     return filtered
 
 
+# Ranking steps: suggested by ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
 def rank_resorts(resorts, chances):
     """
     Goal:     Sort the resorts from best to worst chance of a good week.
