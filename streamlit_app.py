@@ -21,8 +21,8 @@ How this file is organised (top to bottom, in the order the app needs it):
 Section 1 lives in data.py. Every function has a docstring with its goal, the part of the
 website it serves, and what it returns.
 
-Skeleton (section headings, function names, docstring template) by Claude Code (Anthropic), model
-Claude Opus 5.5; see GENAI_LOG.md.
+Skeleton (section headings, function names, docstring template, Section 0 settings) by Claude Code
+(Anthropic), model Claude Opus 5.5, worked out with Fabio from the team's plan; see GENAI_LOG.md.
 """
 
 import streamlit as st

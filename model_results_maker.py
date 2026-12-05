@@ -16,8 +16,10 @@ Run it by hand from the project folder whenever the model changes:   python mode
 import pandas as pd
 from streamlit_app import test_model
 
-# Our prepared dataset: one row per week and station, with the good_week label and the altitude.
-dataset = pd.read_csv("ml_dataset_updated.csv")
+# Julian's original dataset from the experiments: one row per week and station, with the good_week label
+# and the altitude. The test only uses the years up to 2023, and this file has the same weeks as
+# ml_dataset_updated.csv in the order Julian used, so the page shows the same numbers as experiments/README.md.
+dataset = pd.read_csv("experiments/ml_dataset.csv")
 
 # Only these three columns go in as labels. The dataset already has altitude_m, and test_model() adds it
 # again from the stations table, so passing it twice would create altitude_m_x / altitude_m_y and crash.
