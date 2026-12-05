@@ -126,3 +126,6 @@ to go back through the AI-written parts of our own sections until we understood 
 we could have alone. Its limitation is that it lacks the overview of the whole project: it does not know our clear
 goal, how the parts fit together, or what a fix in one place breaks somewhere else. That overview, and the judgment
 whether a result makes sense, stayed our job.
+
+*We wrote this reflection ourselves. Claude Code (Claude Opus 5.5) corrected the grammar and wording, and phrased the
+conclusion from our own points. The experiences and opinions in it are ours.*

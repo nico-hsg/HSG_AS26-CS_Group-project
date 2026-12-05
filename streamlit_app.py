@@ -1477,7 +1477,7 @@ def load_model_results():
 
 def show_about_model(results):
     """
-    Goal:     Explain our model to users and graders.
+    Goal:     Explain our model to the users.
     Input:    the results table from test_model()
     Website:  The "About our model" tab: data sources, what a good week is, inputs, results chart.
     Returns:  nothing
@@ -1611,7 +1611,7 @@ def show_about_us():
     """
     st.title("👥 About Snow-Proof")
 
-    # 1. The problem we solve (Requirement 1: problem clearly stated).
+    # 1. The problem we solve.
     st.header("Why Snow-Proof")
     st.write(
         "Many people book their ski holiday months in advance, but nobody knows then whether there will "
@@ -1631,7 +1631,7 @@ def show_about_us():
         "- **Noah Ackermann**: user interface, map and charts"
     )
 
-    # 3. How we used AI (Requirement 7): our own reflection, the same text as in GENAI_LOG.md.
+    # 3. How we used AI: our own reflection, the same text as in GENAI_LOG.md.
     st.header("How we used AI")
     st.markdown(
         "We used generative AI in different ways throughout our project. Sometimes AI wrote code for us, "
@@ -1662,6 +1662,10 @@ def show_about_us():
         "much faster than we could have alone. Its limitation is that it lacks the overview of the whole "
         "project: it does not know our clear goal, how the parts fit together, or what a fix in one place "
         "breaks somewhere else. That overview, and the judgment whether a result makes sense, stayed our job."
+    )
+    st.caption(
+        "We wrote this reflection ourselves. Claude Code (Claude Opus 5.5) corrected the grammar and wording, "
+        "and phrased the conclusion from our own points. The experiences and opinions in it are ours."
     )
 
 
@@ -1697,7 +1701,7 @@ if page == "🏠 Home":
     )
 
     # Home text ("The problem" and "How to use"): content written by Fabio, wording improved by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
-    # The problem our app solves (Requirement 1), stated on the first page every user sees.
+    # The problem our app solves, stated on the first page every user sees.
     st.header("The problem")
     st.write(
         "Most people book their ski holiday months in advance, but nobody knows then whether there will "
