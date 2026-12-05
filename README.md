@@ -78,9 +78,8 @@ data and only downloads what is new.
 | Source | How we get it | What we use it for |
 |---|---|---|
 | MeteoSwiss Open Data | API (CSV files), saved in SQLite | Weather stations and their daily measured snow depth |
-| swisstopo | Search and height API, once, for `resorts.csv` | Coordinates and summit heights of the resorts |
+| swisstopo | Search and height API, once, for `resorts.csv`; map tiles (WMTS) | Coordinates and summit heights of the resorts, and the background of the map (© swisstopo) |
 | transport.opendata.ch | API | Travel time by public transport to each resort |
-| OpenStreetMap | Map tiles | The background of the map (© OpenStreetMap contributors) |
 
 ## The model
 

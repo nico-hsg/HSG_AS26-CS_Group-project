@@ -7,7 +7,7 @@ This is part of our grade (requirement 7) and of the video.
 
 We planned the app, its sections and the task split ourselves. From this plan, Claude Code wrote the empty template of
 `streamlit_app.py` (section headings, function names, docstrings and TODO placeholders, without any app logic) and the
-documentation templates. The logic behind the TODOs is written by each of us; where AI helped with it, the row below and
+documentation templates. Each of us was responsible for the logic behind the TODOs; where AI helped write it, the rows below and
 the declaration in the code say so.
 
 ## Log

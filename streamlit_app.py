@@ -1499,9 +1499,8 @@ def show_about_model(results):
     st.markdown(
         "- **MeteoSwiss Open Data**: the weather stations and their daily measured snow depth. "
         "This is the only data our model learns from.\n"
-        "- **swisstopo**: the coordinates and summit heights in our list of ski resorts.\n"
-        "- **transport.opendata.ch**: the travel time by public transport to each resort.\n"
-        "- **OpenStreetMap**: the background of the map. Map data © OpenStreetMap contributors.")
+        "- **swisstopo**: the coordinates and summit heights in our list of ski resorts, and the background of the map (© swisstopo).\n"
+        "- **transport.opendata.ch**: the travel time by public transport to each resort.")
 
     # The inputs of the model, in plain words, plus the promise that we do not use future information.
     st.header("What the model looks at")
