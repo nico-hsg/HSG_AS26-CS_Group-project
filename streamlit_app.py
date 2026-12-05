@@ -872,7 +872,9 @@ def rank_resorts(resorts, chances):
 #   restructuring was successful, that no code was lost, and that the
 #   indentation was correct.
 #
-#   ChatGPT also implemented some parts of this code (primarily related to show_resort_snow_check()).
+#   ChatGPT also wrote some parts of this code: loading the snow data, creating the
+#   good-week labels, checking the dates and calculating the chances, and connecting
+#   the resort selection to show_resort_snow_check().
 #   Noah wrote the remaining code himself, using feedback and suggestions
 #   from ChatGPT.
 # =============================================================================
