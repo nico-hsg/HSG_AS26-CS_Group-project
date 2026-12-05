@@ -1640,6 +1640,11 @@ def show_about_us():
         "- **Jan Keller**: address search, travel times, holiday filters and resort ranking\n"
         "- **Noah Ackermann**: user interface, map and charts"
     )
+    st.write(
+        "Each of us edited the code in Visual Studio Code and pushed the changes directly to our shared "
+        "GitHub repository, so everyone always worked on the latest version. In addition, we coordinated "
+        "in regular meetings and in our group chat."
+    )
 
     # 3. How we used AI: our own reflection, the same text as in GENAI_LOG.md.
     st.header("How we used AI")
