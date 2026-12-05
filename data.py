@@ -29,8 +29,6 @@ from io import StringIO
 #   segment by segment; Nico then wrote the function himself.
 #   Small fix: the STATION_OVERRIDES exception (Arosa Lenzerheide uses station ARO) was suggested by
 #   the assistant at Fabio's request; the linking rule itself is unchanged.
-# load_weather():
-#   Written by the assistant at Nico's request (time budget); Nico reviewed and tested it.
 # resorts.csv (read by load_resorts()):
 #   The data was collected by the assistant (web sources and swisstopo APIs); each row cites its sources.
 # Comments on the outlook in load_resorts():
@@ -47,7 +45,6 @@ from io import StringIO
 
 DB_PATH = "snowproof.db"  # Database file, created in the project folder.
 RESORTS_PATH = "resorts.csv"  # Hand-made resort list, in the project folder.
-WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"  # Open-Meteo historical weather (ERA5), from 1940.
 
 def init_database():
     """
@@ -307,51 +304,6 @@ def load_snow_depth(station_code, start_date, end_date):
         mark_downloaded("snow_recent", station_code)
 
     return read_snow_depth(station_code, start_date, end_date)
-
-
-@st.cache_data
-def load_weather(lat, lon, start_date, end_date):
-    """
-    Goal:       Historical daily weather (temperature, snowfall) for one place.
-    Input:      lat, lon (degrees), start_date and end_date ("2020-01-01", text or date, both included)
-    Website:    Not visible. Extra input for the model, never the snow depth we predict.
-    Source:     Open-Meteo Historical Weather API (ERA5 reanalysis), see WEATHER_URL.
-    Note:       Open-Meteo answers for the nearest point of its weather grid, so the values are for a
-                spot close to lat/lon, not exactly at it. The last few days can be empty (NaN),
-                because the data lags a few days behind.
-    Returns:    A table with date, temperature_c, snowfall_cm (one row per day).
-    """
-    # AI-generated implementation: Claude Code (Anthropic), model Claude Opus 5.5, 26.10.2026,
-    # at Nico's request; reviewed and tested by Nico. See GENAI_LOG.md.
-
-    # The API expects dates as text in the format yyyy-mm-dd
-    start = pd.to_datetime(start_date).strftime("%Y-%m-%d")
-    end = pd.to_datetime(end_date).strftime("%Y-%m-%d")
-
-    # One request for the whole period; Swiss time zone, so a "day" means a Swiss day
-    response = requests.get(
-        WEATHER_URL,
-        params={
-            "latitude": lat,
-            "longitude": lon,
-            "start_date": start,
-            "end_date": end,
-            "daily": "temperature_2m_mean,snowfall_sum",
-            "timezone": "Europe/Zurich",
-        },
-        timeout=60,
-    )
-    # Stop with a clear error if the API refuses (e.g. a wrong date), instead of continuing with nonsense
-    response.raise_for_status()
-
-    # The "daily" part holds equal-length lists (one entry per day), which become the table's columns
-    weather = pd.DataFrame(response.json()["daily"])
-    weather = weather.rename(columns={"time": "date",
-                                      "temperature_2m_mean": "temperature_c",
-                                      "snowfall_sum": "snowfall_cm"})
-    weather["date"] = pd.to_datetime(weather["date"], format="%Y-%m-%d")
-
-    return weather[["date", "temperature_c", "snowfall_cm"]]
 
 
 @st.cache_data

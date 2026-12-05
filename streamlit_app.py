@@ -29,7 +29,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 import requests
-from data import load_stations, load_snow_depth, load_weather, load_resorts, link_stations_to_resorts
+from data import load_stations, load_snow_depth, load_resorts, link_stations_to_resorts
 import folium
 from streamlit_folium import folium_static
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
