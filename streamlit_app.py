@@ -654,8 +654,8 @@ def predict_resorts(model, resorts, start_date, end_date):
 #   The assistant helped with the first version, explained the location-search API
 #   and helped with input handling and error messages.
 # travel_time_minutes():
-#   Developed and adapted by Jan with assistance. The assistant reviewed the code and
-#   suggested corrections and simplifications.
+#   The assistant gave API examples and suggested implementations, reviewed and debugged the code
+#   and suggested simplifications. Jan entered and adapted parts of the function.
 # filter_resorts(), rank_resorts():
 #   Jan worked through the filtering and ranking logic and wrote or adapted parts of the code.
 #   The assistant answered questions, reviewed changes and also suggested implementations,
@@ -706,8 +706,8 @@ def check_starting_place(starting_place):
     return vorschlaege, station_success
 
 
-# Travel-time function: code review, corrections and simplification suggestions by
-# ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
+# Travel-time function: API examples, suggested implementations, code review and simplifications by
+# ChatGPT / Codex (OpenAI), model Astra 6.1; parts entered and adapted by Jan. See GENAI_LOG.md.
 # Cache line: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
 # Remember each answer for one hour, so the travel filter does not ask the transport API again
 # for all resorts every time the user changes another filter.
