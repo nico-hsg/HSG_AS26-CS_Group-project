@@ -1631,12 +1631,38 @@ def show_about_us():
         "- **Noah Ackermann**: user interface, map and charts"
     )
 
-    # 3. How we used AI (Requirement 7). We write this text ourselves, so it stays a placeholder for now.
+    # 3. How we used AI (Requirement 7): our own reflection, the same text as in GENAI_LOG.md.
     st.header("How we used AI")
-    # TODO [EVERYONE | GenAI reflection]
-    # Write our own honest reflection here: what AI helped with, where it was wrong, what we learned.
-    # Use GENAI_LOG.md as the source.
-    st.info("This section is coming soon.")
+    st.markdown(
+        "We used generative AI in different ways throughout our project. Sometimes AI wrote code for us, "
+        "sometimes it only helped or reviewed our own code, and sometimes it only explained things to us. "
+        "This page is a short overview. Every use is listed in detail in our GENAI_LOG, and the code says at "
+        "the start of each section whether AI wrote it or helped with it.\n\n"
+        "**Explaining instead of writing.** We often used AI as a teacher, not as an author. For most of "
+        "Nico's part, for example, Claude only explained how the MeteoSwiss data is structured and how to work "
+        "with pandas and SQLite. Nico learned from those explanations and then wrote the functions himself. "
+        "Another way we used AI was to get a template with blanks, which we then filled in ourselves.\n\n"
+        "**AI-written code that we tested.** Other parts were mostly written by AI, for example the machine "
+        "learning model. Our job there was to test the results, question them critically and guide the AI "
+        "step by step. Above all, we had to understand what the AI had written and check whether it actually "
+        "made sense. The hardest part was bringing everything together in one place so we kept a good overview.\n\n"
+        "**AI can be wrong.** We learned that we have to reflect critically on the code and test it ourselves. "
+        "For example, Arosa had only about a 10% chance of a good ski week in December. That seemed too low to "
+        "us, so we looked into the code and found a bug: the resort was linked to the wrong weather station. "
+        "We asked AI how to fix it, and its fix worked for the app. But the same fix broke a connection in "
+        "Julian's experiment code, which we then also had to fix. This showed us that AI often only sees the "
+        "task you give it, so we need to keep the overview of the whole project ourselves.\n\n"
+        "**More complex isn't always better.** Our random forest is much more complex than a simple historical "
+        "average, but it was not more accurate: in 3 of our 4 test years, the simple historical average was "
+        "more accurate. So AI-supported output is not automatically better just because it looks more advanced.\n\n"
+        "**Understanding beats copying.** Where we simply took over AI code, explaining it later was harder. "
+        "That's why we tried to go back through the AI-written parts of our own sections until we understood "
+        "what they do and why.\n\n"
+        "**Conclusion.** Especially at this stage of coding, AI is extremely powerful: it wrote and fixed code "
+        "much faster than we could have alone. Its limitation is that it lacks the overview of the whole "
+        "project: it does not know our clear goal, how the parts fit together, or what a fix in one place "
+        "breaks somewhere else. That overview, and the judgment whether a result makes sense, stayed our job."
+    )
 
 
 # =============================================================================
