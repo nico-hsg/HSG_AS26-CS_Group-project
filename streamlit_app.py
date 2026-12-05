@@ -1684,6 +1684,16 @@ def show_about_us():
         "and phrased the conclusion from our own points. The experiences and opinions in it are ours."
         )
 
+    # 4. List of aids: every tool and source we used, as the course asks for it in the video.
+    st.header("List of aids")
+    st.markdown(
+        "- **Generative AI:** ChatGPT (OpenAI, GPT-6), Codex (OpenAI, Astra 6.1), Claude Code (Anthropic, "
+        "Claude Opus 5.5), for explanations, debugging, code drafts, tests and the video script. "
+        "AI-written code is cited in the source code, and every use is in GENAI_LOG.md.\n"
+        "- **Data and APIs:** MeteoSwiss Open Data, transport.opendata.ch, swisstopo, resort websites\n"
+        "- **Software:** Python, Streamlit, pandas, scikit-learn, folium, plotly, requests, SQLite, GitHub, VS Code"
+    )
+
 
 # =============================================================================
 # SECTION 6: THE PAGE: PUTTING IT TOGETHER (Noah, Task 10; Fabio, Task 12)
