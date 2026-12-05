@@ -1,7 +1,6 @@
 # GenAI log
 
 We log every use of generative AI here: what we asked, what we used, and what we changed ourselves.
-This is part of our grade (requirement 7) and of the video.
 
 ## Starting point
 
