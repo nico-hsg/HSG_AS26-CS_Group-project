@@ -664,14 +664,13 @@ def predict_resorts(model, resorts, start_date, end_date):
 #   The assistant ran isolated tests with controlled examples and live checks of the transport API.
 # =============================================================================
 
-# Location search: first version, input handling and error messages developed with help from
-# ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
 def check_starting_place(starting_place):
     """
     Find matching public transport stops for the entered place.
     Return (suggestions, message): a list of stops with IDs and names,
     plus an empty message on success or an error message if the search fails.
     """
+    # ChatGPT / Codex (OpenAI), model Astra 6.1: AI-assisted input preparation and API parameters; adapted by Jan. See GENAI_LOG.md.
     # Remove leading and trailing spaces.
     starting_place = starting_place.strip()
 
@@ -682,7 +681,9 @@ def check_starting_place(starting_place):
         "query": starting_place,
         "type": "station"
     }
+    # End of ChatGPT / Codex code (input preparation and API parameters).
 
+    # Written by Jan (not AI): API request and request-error handling.
     try:
         antwort = requests.get(url, params=parameter, timeout=15)
         antwort.raise_for_status()
@@ -691,13 +692,16 @@ def check_starting_place(starting_place):
     except requests.exceptions.RequestException:
         return [], 2
 
+    # ChatGPT / Codex (OpenAI), model Astra 6.1: station-filtering loop; adapted by Jan. See GENAI_LOG.md.
     # Keep only results with a public transport stop ID. The station_success variable is used to indicate whether a valid starting location was found (1) or not (0).
     vorschlaege = []
 
     for station in daten.get("stations", []):
         if station.get("id") is not None:
             vorschlaege.append(station)
+    # End of ChatGPT / Codex code (station-filtering loop).
 
+    # Written by Jan (not AI): success flag and return values.
     if vorschlaege:
         station_success = 1
     else:
@@ -706,8 +710,6 @@ def check_starting_place(starting_place):
     return vorschlaege, station_success
 
 
-# Travel-time function: API examples, suggested implementations, code review and simplifications by
-# ChatGPT / Codex (OpenAI), model Astra 6.1; parts entered and adapted by Jan. See GENAI_LOG.md.
 # Cache line: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
 # Remember each answer for one hour, so the travel filter does not ask the transport API again
 # for all resorts every time the user changes another filter.
@@ -719,12 +721,14 @@ def travel_time_minutes(starting_place, resort):
     Website:  The travel time filter in the sidebar.
     Returns:  minutes, or nothing if the place is unknown
     """
+    # Implemented by Jan following a suggestion from ChatGPT / Codex (OpenAI), model Astra 6.1. See GENAI_LOG.md.
     destination_stop = resort["transport_stop"]
 
     # A connection cannot be requested without a destination stop.
     if pd.isna(destination_stop) or destination_stop == "":
         return None
 
+    # Written by Jan (not AI): request parameters, including the date, noon departure and transport types.
     # Request a connection from the starting place to the resort stop.
     url = "https://transport.opendata.ch/v1/connections"
     parameter  = {
@@ -737,6 +741,7 @@ def travel_time_minutes(starting_place, resort):
     }
 
 
+    # ChatGPT / Codex (OpenAI), model Astra 6.1: API request, request-error handling and response decoding. See GENAI_LOG.md.
     # Send the request with a 15-second connection and read timeout.
     try:
         antwort = requests.get(url, params=parameter, timeout=15)
@@ -748,11 +753,16 @@ def travel_time_minutes(starting_place, resort):
 
     # Read the JSON response as Python data.
     daten = antwort.json()
+    # End of ChatGPT / Codex code (API request, request-error handling and response decoding).
+
+    # Same-stop safety check: adapted by Jan from a suggestion shared in team feedback; AI involvement in that suggestion is uncertain.
     von = daten.get("from") or {}
     nach = daten.get("to") or {}
     if von.get("id") is not None and von.get("id") == nach.get("id"):
         return 0
+    # End of same-stop safety check.
 
+    # ChatGPT / Codex (OpenAI), model Astra 6.1: AI-assisted connection selection, timestamps and travel-time calculation; adapted by Jan. See GENAI_LOG.md.
     verbindungen = daten["connections"]
     if not verbindungen:
         return None
@@ -762,6 +772,7 @@ def travel_time_minutes(starting_place, resort):
 
     minuten = (ankunft - abfahrt)//60 
     return minuten
+    # End of ChatGPT / Codex code (connection selection, timestamps and travel-time calculation).
 
 # Outlook (not part of this version): show matching public transport stops as the user
 # starts typing a location, and let them select the intended stop from the suggestions.
@@ -770,7 +781,6 @@ def travel_time_minutes(starting_place, resort):
 
 
 
-# Travel-filter loop: suggested by ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
 def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes):
     """
     Goal:     Keep only the resorts that match the user's filters. All filters are optional.
@@ -778,12 +788,15 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
     Website:  Which dots stay on the map, and "14 of 20 resorts match your filters".
     Returns:  the filtered resorts table
     """
+    # ChatGPT / Codex (OpenAI), model Astra 6.1: AI-assisted canton filter; adapted by Jan. See GENAI_LOG.md.
     filtered = resorts.copy()
 
     # Keep only resorts in the selected cantons.
     if possible_cantons is not None and len(possible_cantons) > 0:
         filtered = filtered[filtered["canton"].isin(possible_cantons)]
+    # End of ChatGPT / Codex code (canton filter).
     
+    # ChatGPT / Codex (OpenAI), model Astra 6.1: travel-filter implementation; adapted by Jan. See GENAI_LOG.md.
     if starting_place and max_travelminutes is not None:
         passende_resorts = []
 
@@ -793,11 +806,12 @@ def filter_resorts(resorts, possible_cantons, starting_place, max_travelminutes)
             if minuten is not None and minuten <= max_travelminutes: 
                 passende_resorts.append(index)
         filtered = filtered.loc[passende_resorts ]
+    # End of ChatGPT / Codex code (travel filter).
 
     return filtered
 
 
-# Ranking steps: suggested by ChatGPT / Codex (OpenAI), model Astra 6.1; adapted by Jan. See GENAI_LOG.md.
+# ChatGPT / Codex (OpenAI), model Astra 6.1: whole ranking function developed with AI assistance, including implementation suggestions; adapted by Jan. See GENAI_LOG.md.
 def rank_resorts(resorts, chances):
     """
     Goal:     Sort the resorts from best to worst chance of a good week.
@@ -823,6 +837,7 @@ def rank_resorts(resorts, chances):
     # 4. Reset the row index and return the ranking.
     ranked = ranked.reset_index(drop=True)
     return ranked
+# End of ChatGPT / Codex code (ranking function).
 
 
 # =============================================================================
