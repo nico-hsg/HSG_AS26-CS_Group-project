@@ -991,12 +991,14 @@ def show_map(resorts, chances, selected_resort_name=None):
         name="swisstopo",
         overlay=False,
         control=False
-    ).add_to(map) 
+    ).add_to(map)
+    # End of ChatGPT code (map creation and swisstopo tiles).
 
 
     # Resort loop and machine learning prediction connection: created by ChatGPT (OpenAI), model GPT-6; reviewed by Noah. Circle sizes and colours were implemented by Noah. See GENAI_LOG.md.
     for index, resort in resorts.iterrows():
-    
+
+        # Written by Noah (not AI): circle size.
         # Calculation of the radius of the circle, so that users can directly see the size of the resorts on the map
         map_radius = resort["piste_km_total"] / 10
     
@@ -1004,8 +1006,9 @@ def show_map(resorts, chances, selected_resort_name=None):
         if map_radius > 20:
             map_radius = 20
         elif map_radius < 10:
-            map_radius = 10 
+            map_radius = 10
 
+        # ChatGPT code (machine learning prediction connection, see the note above the loop).
         # Find the prediction directly in the ML output
         prediction = None
 
@@ -1017,7 +1020,9 @@ def show_map(resorts, chances, selected_resort_name=None):
                 ),
                 None
             )
+        # End of ChatGPT code (prediction connection).
 
+        # Written by Noah (not AI): circle colours.
         # To ensure greater overview, the colour of the circle should be based on the probability of a good week. 
         # Green for a high probability, orange for a medium probability, red for a low probability, grey for no given probability and blue if the resort is selected.
         if resort["name"] == selected_resort_name:
@@ -1046,8 +1051,9 @@ def show_map(resorts, chances, selected_resort_name=None):
         weight=2,                  # Border thickness
         fill=True,                 # We want to fill the cirlces with color
         fill_color=color_circle,   # The fill color depens on the probability of the snow prediciton (see code block above)
-        fill_opacity=1.0    
+        fill_opacity=1.0
         ).add_to(map)
+    # End of ChatGPT code (CircleMarker).
 
     folium_static(map, width=None, height=600) # This code ensures the width and height of the map when displayed later on
 
@@ -1077,7 +1083,8 @@ def show_map(resorts, chances, selected_resort_name=None):
         st.caption("Currently selected ski resort")
 
     st.caption("⭕ The size of each circle represents the total piste length (km) of the ski resort. Larger circles mean more piste kilometres.")
-    return None 
+    # End of ChatGPT code (map legend).
+    return None
 
     
 def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
@@ -1325,6 +1332,7 @@ def show_holidayplanner():
             snow_data_list.append(station_snow)
 
         progress_bar.progress((i + 1) / len(relevant_station_codes))
+    # End of ChatGPT code (snow data loading loop).
 
     # Clear the progress bar and loading message after the snow data has been successfully loaded
     progress_bar.empty()
@@ -1342,6 +1350,7 @@ def show_holidayplanner():
     if labels.empty or labels["good_week"].notna().sum() == 0:
         st.error("There is not enough valid snow data to train the model.")
         st.stop()
+    # End of ChatGPT code (good-week labels).
 
     # Train the machine learning model
     model = train_model(labels, stations)
@@ -1366,6 +1375,7 @@ def show_holidayplanner():
                 travel_date_start,
                 travel_date_end
             )
+    # End of ChatGPT code (chances for the selected week).
 
      # Tell the user what to do as long as no holiday dates have been chosen
     if travel_date_start is None:
@@ -1438,6 +1448,7 @@ def show_holidayplanner():
     # Display the map, even if no resort has been selected.
     with map_placeholder.container():
         show_map(filtered_resorts, chances, selected_resort_name)
+    # End of ChatGPT code (resort selection and blue highlight).
 
     # Create one table with all resort information.
     if chances is not None:
@@ -1707,7 +1718,7 @@ def show_about_us():
     st.markdown(
         "- **Generative AI:** ChatGPT (OpenAI, GPT-6), Codex (OpenAI, Astra 6.1), Claude Code (Anthropic, "
         "Claude Opus 5.5), for explanations, debugging, code drafts, tests, the video script and cutting the video. "
-        "AI-written code is cited in the source code; every significant use and the APA references are in GENAI_LOG.md.\n"
+        "AI-written code is cited in the source code; every AI use and the APA references are in GENAI_LOG.md.\n"
         "- **Data and APIs:** MeteoSwiss Open Data, transport.opendata.ch, swisstopo, resort websites\n"
         "- **Software:** Python, Streamlit, pandas, scikit-learn, folium, plotly, requests, SQLite, GitHub, VS Code"
     )
