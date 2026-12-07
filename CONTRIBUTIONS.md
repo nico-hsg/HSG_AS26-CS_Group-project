@@ -21,3 +21,6 @@ Who worked on which task. **Main** = main contributor, **Support** = supporting 
 
 Where each task lives in the code: see "How the code is organised" in `README.md`.
 How we used AI for each part: see `GENAI_LOG.md` and the AI usage declarations in the code.
+
+AI usage declaration: we made this matrix ourselves (who did which task) in a spreadsheet. Claude Code (Anthropic),
+model Claude Opus 5.5, only turned it into this Markdown table. See `GENAI_LOG.md`.
