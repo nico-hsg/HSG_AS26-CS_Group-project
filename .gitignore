@@ -1,3 +1,11 @@
+# =============================================================================
+# AI USAGE DECLARATION - .gitignore
+# Tool and model: Claude Code (Anthropic), model Claude Opus 5.5. Details: see GENAI_LOG.md.
+# The first three rules (__pycache__ and *.pyc, .venv, .DS_Store) and their comments were
+# written by Claude Code as part of the project skeleton (24.10.2026).
+# The last rule (*.db) was added by Nico himself (26.10.2026), after Claude explained .gitignore.
+# =============================================================================
+
 # Temporary files Python creates by itself
 __pycache__/
 *.pyc
