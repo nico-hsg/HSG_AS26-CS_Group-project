@@ -874,7 +874,7 @@ def rank_resorts(resorts, chances):
 
 #   ChatGPT also created the map legend explaining the snow probability
 #   colours, the selected resort colour and the circle sizes.
-#   Noah reviewed the legend and fixed an error.
+#   Noah reviewed the legend and integrated it below the map.
 
 # show_resort_snow_check():
 #   ChatGPT created the entire first version of this function.
@@ -994,7 +994,9 @@ def show_map(resorts, chances, selected_resort_name=None):
         location=[46.8, 8.2],       # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
         zoom_start=8,               # This zoom level ensures the appropiate zoom of the map when loaded
         tiles=None)
+    # End of ChatGPT code (map creation).
 
+    # Written by Noah, based on ChatGPT's example (see GENAI_LOG.md): swisstopo tiles.
     folium.TileLayer(               # Here we make sure that the map is based on swisstopos map
         tiles="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
         attr="© swisstopo",
@@ -1002,7 +1004,7 @@ def show_map(resorts, chances, selected_resort_name=None):
         overlay=False,
         control=False
     ).add_to(map)
-    # End of ChatGPT code (map creation and swisstopo tiles).
+    # End of Noah's swisstopo tiles.
 
 
     # Resort loop and machine learning prediction connection: created by ChatGPT (OpenAI), model GPT-6; reviewed by Noah. Circle sizes and colours were implemented by Noah. See GENAI_LOG.md.

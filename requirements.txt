@@ -1,5 +1,5 @@
 # AI usage declaration: this list was written by Claude Code (Anthropic), model Claude Opus 5.5,
-# as part of the project skeleton; we checked it with a fresh install. See GENAI_LOG.md.
+# as part of the project skeleton; we checked it with our own installations. See GENAI_LOG.md.
 streamlit==1.66.1
 pandas==3.0.6
 requests==2.34.2

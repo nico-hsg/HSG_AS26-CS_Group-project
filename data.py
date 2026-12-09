@@ -169,6 +169,7 @@ def needs_download(dataset, location):
     return last_download[:4] < today[:4]
 
 
+# Written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request; tested by Fabio. See GENAI_LOG.md.
 def read_meteoswiss_csv(url):
     """
     Goal:       Download one MeteoSwiss CSV file and turn it into a table.
