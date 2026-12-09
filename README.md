@@ -50,7 +50,6 @@ data and only downloads what is new.
 | `streamlit_app.py` | The app: settings, good-week labels, the model, filters, and all pages |
 | `data.py` | Loading the data from the APIs, and the SQLite database |
 | `resorts.csv` | Our list of 20 ski resorts (coordinates, altitudes, piste km, lifts), with a source for every row |
-| `ml_dataset_updated.csv` | The training data of the model: one row per station and week, with the good-week label |
 | `experiments/` | Our archived machine learning experiments, model comparisons, historical datasets, and instructions to reproduce the results (see `experiments/README.md`) |
 | `model_results_maker.py` | Runs the model test once and saves the results to `model_results.csv` |
 | `model_results.csv` | The saved test results, shown on the "About our model" page |
