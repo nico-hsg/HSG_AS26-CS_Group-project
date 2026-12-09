@@ -33,6 +33,8 @@ from io import StringIO
 #   The data was collected by the assistant (web sources and swisstopo APIs); each row cites its sources.
 # Comments on the outlook in load_resorts():
 #   Written by the assistant, shortened at Nico's request.
+# Note in the load_resorts() docstring:
+#   Written by the assistant; Nico checked the numbers (see GENAI_LOG.md).
 # read_meteoswiss_csv():
 #   Written by the assistant at Fabio's request, because the MeteoSwiss server blocked the direct
 #   pandas download on some computers; Fabio tested it.

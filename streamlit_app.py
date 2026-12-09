@@ -755,7 +755,7 @@ def travel_time_minutes(starting_place, resort):
     daten = antwort.json()
     # End of ChatGPT / Codex code (API request, request-error handling and response decoding).
 
-    # Same-stop safety check: adapted by Jan from a suggestion shared in team feedback; AI involvement in that suggestion is uncertain.
+    # Same-stop safety check: adapted by Jan from a suggestion shared in team feedback (supported by Claude Code (Anthropic), model Claude Opus 5.5)
     von = daten.get("from") or {}
     nach = daten.get("to") or {}
     if von.get("id") is not None and von.get("id") == nach.get("id"):
