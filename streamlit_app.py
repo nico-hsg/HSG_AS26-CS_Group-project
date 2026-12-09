@@ -958,8 +958,8 @@ def show_sidebar():
     travel_date_start = st.sidebar.date_input(
         label="First day of your holiday week",
         value=None,
-        min_value = date(2024, 12, 1),
-        max_value = date(2025, 4, 24),
+        min_value = date(2026, 12, 1),
+        max_value = date(2027, 4, 24),
         format="DD.MM.YYYY",
         help="A ski week is always 7 days long. We add the other 6 days automatically.")
 
