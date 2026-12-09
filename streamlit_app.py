@@ -962,7 +962,7 @@ def show_sidebar():
         max_value = date(2027, 4, 24),
         format="DD.MM.YYYY",
         help="A ski week is always 7 days long. We add the other 6 days automatically. "
-            Precitions are for the 2026/2027 season.")
+            "Precitions are for the 2026/2027 season.")
 
     if travel_date_start is not None:
         travel_date_end = travel_date_start + timedelta(days=6)
