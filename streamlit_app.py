@@ -1393,6 +1393,20 @@ def show_holidayplanner():
             "Please enter the first day of your holiday in the sidebar to see the snow probability predictions for the ski resorts. " \
             "You can also optionally use additional filters, such as travel time (including your preferred travel time and train station) and the canton filter, to narrow down the results.")
 
+    # Empty-result warning: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request; tested by Fabio. See GENAI_LOG.md.
+    # Tell the user why no resort is left and what they can change.
+    if filtered_resorts.empty:
+        if max_travelminutes is not None:
+            st.warning(
+                f"No ski resort can be reached from {starting_place} within {max_travelminutes} minutes"
+                + (" in the cantons you chose" if possible_cantons else "")
+                + ". Try a longer maximum travel time"
+                + (" or more cantons." if possible_cantons else ".")
+            )
+        else:
+            st.warning("No ski resort matches your filters. Try selecting more cantons.")
+    # End of Claude Code (empty-result warning).
+
   # Display the amount of resorts that match the filters out of all resorts in our data
     st.write(
         f"{len(filtered_resorts)} of {len(resorts)} resorts match your filters."
