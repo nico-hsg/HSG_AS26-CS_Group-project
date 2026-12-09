@@ -212,7 +212,7 @@ Test 35 groups the 2024–2025 results by predicted probability. If probabilitie
 | 60–80% | 525 | 67.47% | 83.62% |
 | 80–100% | 229 | 87.47% | 100.00% |
 
-The middle bin is close to observed frequencies, but the outer bins are **not well calibrated** in this evaluation. This matters for a product that displays probabilities to users. Test 36 repeats calibration checks on development years. No additional probability-calibration procedure (such as isotonic regression or Platt scaling) was implemented after these checks. The existing Random Forest approach was retained, and work continued on app integration. The training data were subsequently extended through winter 2025/26, but that update did **not** establish that the resulting model probabilities had become calibrated. The experiments do not demonstrate that calibration methods are ineffective; they were not established or validated in this project.
+The middle bin is close to observed frequencies, but the outer bins are **not well calibrated** in this evaluation. This matters for a product that displays probabilities to users. Test 36 repeats calibration checks on development years. No additional probability-calibration procedure (such as isotonic regression or Platt scaling) was implemented after these checks. The existing Random Forest approach was retained, and work continued on app integration. A separate updated dataset was subsequently prepared through winter 2025/26. However, this dataset update was not independently evaluated for probability calibration, and the current live app uses a different data-loading pathway.
 
 ### Relationship to the Streamlit app
 
@@ -233,11 +233,13 @@ These checks support **specific ML integration functions**, not a claim that eve
 The historical datasets were prepared in stages:
 
 1. **`ml_dataset.csv`** — 23,046 labelled seven-day observations from 2015–2023, 19 stations. Created by `test_labels.py`, Test 73.
-2. **`ml_dataset_extended.csv`** — 48,926 observations from 2000–2023, 19 stations. Created by `build_ml_dataset_extended.py` (historical interactive Tests 23–26, November 18). All 23,046 original observations were preserved; **0 conflicting labels** in the reproduced checks. This is an *alternative extended-history dataset*, not a substitute for the live app's updated CSV.
+2. **`ml_dataset_extended.csv`** — 48,926 observations from 2000–2023, 19 stations. Created by `build_ml_dataset_extended.py` (historical interactive Tests 23–26, November 18). All 23,046 original observations were preserved; **0 conflicting labels** in the reproduced checks. This is an alternative extended-history dataset used for experimental comparisons, not a replacement for the original training dataset.
 3. **`ml_test_2024_2025.csv`** — 5,056 evaluation observations from 18 stations, generated during `ml_experiments.py`, Test 32. Used to evaluate on later years without evaluating a model on its own training data.
 4. **`ml_dataset_updated.csv`** — 30,218 observations, 19 stations, from 2015 through the week starting **April 24, 2026**. `build_ml_dataset_updated.py` combines the original dataset, recent evaluation labels and newly generated labels from winter 2025/26. The reproduced run found **432 overlapping station-week pairs, zero conflicting labels** and removed duplicates before saving, leaving **zero duplicate station-weeks and zero missing values**.
 
-The later update was motivated by keeping the final app's historical training data as recent as reasonably available. It is a data refresh, not an independently validated improvement in performance. The updated dataset is used by the main project; it is stored at **project root**, not copied as a duplicate into `experiments/`. Its builder is archived here so the provenance remains visible.
+The updated dataset was originally prepared to provide the final app with recent, precomputed training labels through winter 2025/26. During the later integration of the shared application, a different data-loading approach was implemented: the live app retrieves historical snow-depth measurements through `data.py` and generates its training labels using `get_labels()`. This approach uses the project's existing data pipeline, while SQLite and Streamlit caching help avoid unnecessary repeated data loading and processing.
+
+The updated CSV is therefore not used directly by the live app. It is retained in `experiments/` as an archived development dataset, documenting the data preparation and validation work. The dataset update itself does not demonstrate an improvement in predictive performance.
 
 ### Why a separate historical snow-depth CSV?
 
@@ -264,7 +266,7 @@ In a separate, optional exploration on 29 November 2026, we considered adding hi
 | `ml_test_2024_2025.csv` | Archived held-out evaluation labels, 5,056 rows. |
 | `historical_snow_depth_2000_2026.csv` | Frozen raw snow-depth snapshot used to recreate a local SQLite database for historical runs. |
 | `run_experiments.py` | Safe runner: builds an isolated working directory, recreates the database and runs four archived scripts. |
-| `../ml_dataset_updated.csv` | Current updated 30,218-row dataset, intentionally retained at project root for the application. |
+| `ml_dataset_updated.csv` | Archived updated dataset with 30,218 labelled examples from 19 stations, originally prepared for the final app and retained to document the ML development and data-validation process. |
 | `../data.py`, `../streamlit_app.py`, `../resorts.csv` | Shared project dependencies. The runner copies these into its temporary working directory. |
 
 **Data lineage:** MeteoSwiss daily snow depth → `data.py` / local SQLite cache → good-week labelling and data-quality checks → `ml_dataset.csv` → model comparison and independent evaluation; a separate extended-history branch of experimentation yields `ml_dataset_extended.csv`; evaluation data and the new 2025/26 winter are finally combined into `ml_dataset_updated.csv`.
@@ -284,7 +286,7 @@ The old branch names therefore no longer need to appear in GitHub's branch list 
 
 - Download or clone the **complete `skeleton-one-page` project**, not only the `experiments/` folder.
 - Use a Python environment with the dependencies listed in the project-root **`requirements.txt`**, which includes pandas, scikit-learn, Streamlit and requests. NumPy is used by the ML code and is normally installed as a dependency of the listed packages. Install with `python -m pip install -r requirements.txt`. The list exists, but a fresh independent installation of all pinned versions has **not yet been verified**; exact third-party versions can affect reproducibility.
-- Ensure the root project contains `data.py`, `streamlit_app.py`, `resorts.csv` and `ml_dataset_updated.csv`, and this folder contains the archived scripts, three historical derived CSV files, the daily snow-depth snapshot and the runner.
+- Ensure the project root contains `data.py`, `streamlit_app.py` and `resorts.csv`. The `experiments/` folder must contain the archived scripts, historical datasets, daily snow-depth snapshot and reproduction runner. The archived `ml_dataset_updated.csv` is not required as an input for the runner because it is regenerated in the isolated temporary working directory.
 
 From the **project root**, execute:
 
@@ -329,7 +331,7 @@ All **four original scripts** execute, and the three main **derived dataset outp
 7. **Overlapping windows are correlated.** Neighbouring seven-day examples share six of seven underlying dates; the effective amount of independent information is smaller than the row count suggests.
 8. **The historical snapshot has a deliberate cutoff.** It covers 2000–April 2026, not the full original database since 1864; exploratory pre-2000 database summaries differ.
 9. **Reproducibility is environment-dependent.** The archived data, code and local tests establish strong reproducibility evidence, but a fresh installation should still be checked with its own dependency versions.
-10. **Historical scores are not a fresh evaluation of the updated app model.** The 2024–2025 results belong to the archived historical evaluation configuration. After those tests, the training dataset was extended through April 2026; the earlier scores are not an independent test of that later retrained model.
+10. **Historical scores are not a fresh evaluation of the current app model.** The reported 2024–2025 results belong to the archived historical evaluation configuration. A separate updated dataset was subsequently prepared through April 2026, while the live app uses its own data-loading and labelling pipeline. The archived evaluation scores should therefore not be presented as an independent assessment of the currently trained app model.
 11. **Not every numbered experiment survives as a separate code block.** Test 19 in `test_labels.py` was an interactive rerun; Test 20 in the follow-up sequence was an app-code change; Tests 21–22 were terminal explorations later consolidated into a script. Section 11 states where the evidence can be found and where exact original code is not independently preserved. The numerical highlights are selected findings, not claims that every possible configuration was tested.
 12. **The optional temperature/snowfall extension was not completed.** A separate local exploration attempted to fetch historical weather variables for a comparison with the existing Random Forest. Retrieval was interrupted by an API rate-limit response (`HTTP 429`), leaving the input collection and subsequent model comparison incomplete. The temporary scripts (`test_temperature_experiment.py` and `test_temperature_model.py`) were not part of this archived, reproduced four-script experiment suite. No evidence was obtained that these features would improve or worsen the model. We therefore did not change the final ML approach on the basis of this unfinished exploration. It remains a possible follow-up, not a validated result.
 
