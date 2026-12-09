@@ -98,3 +98,4 @@ The reference list for these AI tools (APA 7) is at the end of the log in `GENAI
 
 AI usage declaration for this file: Claude Code (Anthropic), model Claude Opus 5.5, rewrote this README at Fabio's
 request; the team checked it against the app. See `GENAI_LOG.md`.
+The paragraph on the choice of the Random Forest model in the "The model" section was written with assistance from ChatGPT (OpenAI), model GPT-6, at Julian's request. Julian reviewed the wording and checked it against the documented ML experiments and their limitations. See `GENAI_LOG.md` for details.
