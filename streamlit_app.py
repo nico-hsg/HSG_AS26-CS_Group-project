@@ -887,10 +887,9 @@ def rank_resorts(resorts, chances):
 #   restructuring was successful, that no code was lost, and that the
 #   indentation was correct.
 #
-#   ChatGPT also wrote some parts of this code: creating the
+#   ChatGPT also wrote some parts of this code: loading the snow data, creating the
 #   good-week labels, checking the dates and calculating the chances, and connecting
-#   the resort selection to show_resort_snow_check(). ChatGPT further helped with
-#   loading the snow data, as error messages previously appeared. 
+#   the resort selection to show_resort_snow_check().
 #   Noah wrote the remaining code himself, using feedback and suggestions
 #   from ChatGPT. 
 # =============================================================================
@@ -1323,7 +1322,7 @@ def show_holidayplanner():
     # Link the resorts to stations
     resorts = link_stations_to_resorts(resorts, stations)
 
-    # Load snow measurement: : reviewed by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    # Load snow measurement: : written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     relevant_station_codes = resorts["station_code"].dropna().unique()
 
     snow_data_list = []
