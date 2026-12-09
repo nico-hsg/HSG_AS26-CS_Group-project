@@ -5,7 +5,7 @@ Group project in *Fundamentals and Methods of Computer Science for Business Stud
 ## The problem
 
 Most people book their ski holiday months in advance, but nobody knows then whether there will be enough snow.
-Snow-Proof is a Streamlit web app that shows how likely a **good ski week** is at 20 Swiss ski resorts, so you can
+Snow-Proof is a Streamlit web app that shows how likely a **good ski week** is at 20 Swiss ski resorts (17 of them with a prediction; three have no usable weather station), so you can
 choose the resort and the week with the best chance before you book. A good ski week means at least 50 cm of
 measured snow depth on average over 7 days in a row, at the MeteoSwiss station next to the resort. The chance comes
 from **our own machine learning model**, which we always compare with the simple historical average.
@@ -86,7 +86,8 @@ A random forest predicts the chance of a good ski week from four inputs: the wea
 month and day the week starts. We test it with walk-forward testing: for each test year from 2020 to 2023, the model
 only learns from the years before and predicts the year it has never seen. In each round we compare it with the
 historical average of the same station and time of the season, using the Brier score (lower is better). To repeat the
-test after a change to the model, run `python model_results_maker.py`. 
+test after a change to the model, run `.venv\Scripts\python model_results_maker.py` (macOS / Linux:
+`.venv/bin/python model_results_maker.py`). 
 
 We chose the Random Forest after testing simpler models, including logistic regression, and comparing them with historical averages. It performed better than logistic regression in our early experiments, but historical baselines were sometimes better in later tests. We kept the Random Forest to meet the course's machine learning requirement and documented these limitations and comparisons in `experiments/README.md`.
 

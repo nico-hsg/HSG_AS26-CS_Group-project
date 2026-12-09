@@ -992,7 +992,7 @@ def show_map(resorts, chances, selected_resort_name=None):
     # swisstopo tiles: implemented by Noah with the support of ChatGPT (OpenAI), model GPT-6. See GENAI_LOG.md.
     map = folium.Map(
         location=[46.8, 8.2],       # This is the longitude and latitude of the center of Switzerland, so that the map is centered when opened
-        zoom_start=8,               # This zoom level ensures the appropiate zoom of the map when loaded
+        zoom_start=8,               # This zoom level ensures the appropriate zoom of the map when loaded
         tiles=None)
     # End of ChatGPT code (map creation).
 
@@ -1054,15 +1054,15 @@ def show_map(resorts, chances, selected_resort_name=None):
 
 
     # CircleMarker: recommended and initially created by ChatGPT (OpenAI), model GPT-6. Noah connected the circle sizes and colours; ChatGPT implemented the black borders. See GENAI_LOG.md.
-    # This CircleMaker creates the circles for each skiresorts at it's actual position on the map
+    # This CircleMarker creates the circles for each skiresorts at it's actual position on the map
         folium.CircleMarker(
         location=[resort["lat"], resort["lon"]], # Based on the latitude and longitude of the resorts (given by the data code), the circles are placed on the map
         radius = map_radius,
         popup = resort["name"], # This code displays the name of the resort when clicking on it's circle on the map
         color="black",             # Black border around the circle ensure greater visibility
         weight=2,                  # Border thickness
-        fill=True,                 # We want to fill the cirlces with color
-        fill_color=color_circle,   # The fill color depens on the probability of the snow prediciton (see code block above)
+        fill=True,                 # We want to fill the circles with color
+        fill_color=color_circle,   # The fill color depends on the probability of the snow prediction (see code block above)
         fill_opacity=1.0
         ).add_to(map)
     # End of ChatGPT code (CircleMarker).
@@ -1698,7 +1698,7 @@ def show_about_us():
         "- **Fabio Nänni**: project management, code structure, integration and testing\n"
         "- **Nico Nänni**: snow and weather data, database and ski resort information\n"
         "- **Julian Keller**: model training and evaluation\n"
-        "- **Jan Keller**: address search, travel times, holiday filters and resort ranking\n"
+        "- **Jan Keller**: station search, travel times, holiday filters and resort ranking\n"
         "- **Noah Ackermann**: user interface, map and charts"
     )
     st.write(
