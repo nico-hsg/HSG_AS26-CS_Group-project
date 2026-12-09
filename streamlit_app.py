@@ -1322,7 +1322,7 @@ def show_holidayplanner():
     # Link the resorts to stations
     resorts = link_stations_to_resorts(resorts, stations)
 
-    # Load snow measurement: : written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
+    # Load snow measurements: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     relevant_station_codes = resorts["station_code"].dropna().unique()
 
     snow_data_list = []
@@ -1334,7 +1334,6 @@ def show_holidayplanner():
     # Creation of the progress bar, so that the user's see that the programm is working and did not freeze
     progress_bar = st.progress(0)
 
-     # Snow data loading loop: written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     for i, station_code in enumerate(relevant_station_codes):
 
         station_snow = load_snow_depth(
@@ -1352,7 +1351,7 @@ def show_holidayplanner():
     # Clear the progress bar and loading message after the snow data has been successfully loaded
     progress_bar.empty()
     loading_message.empty()
-    # End of ChatGPT code (snow data loading loop with progress bar).
+    # End of ChatGPT code (loading the snow measurements).
 
     # Create good-week labels. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     if len(snow_data_list) == 0:
