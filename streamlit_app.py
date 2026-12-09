@@ -968,18 +968,6 @@ def show_sidebar():
         st.sidebar.caption(f"Your week: {travel_date_start:%d.%m.%Y} to {travel_date_end:%d.%m.%Y}")
     else:
         travel_date_end = None
-    
-
-    # Here we check whether the date input is valid. If the checks fails, we display a warning message to the user and ask them to select a valid date range
-    if travel_date_start is not None and travel_date_end is not None: # The check should only take place, if the user has already entered travel dates
-    
-        # Are both dates within the ski season?
-        if travel_date_start.month not in SEASON_MONTHS or travel_date_end.month not in SEASON_MONTHS:
-            st.sidebar.warning("Please select a date within the skiseason (December to April)")
-        
-        else:
-            st.sidebar.success("You have successfully selected a date within the skiseason for your holiday")
-
 
     return starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end
 
