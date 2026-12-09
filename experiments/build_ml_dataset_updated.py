@@ -28,7 +28,9 @@
 # The original snow-depth measurements come from MeteoSwiss,
 # not from AI.
 #
-# The resulting dataset is used for the updated app model.
+# The resulting dataset was originally prepared for the app model.
+# It is now retained as an archived development dataset.
+# The live app does not read this CSV directly.
 # Updating the training data does not, by itself, establish
 # improved predictive performance.
 #
