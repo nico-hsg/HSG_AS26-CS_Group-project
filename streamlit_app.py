@@ -666,9 +666,12 @@ def predict_resorts(model, resorts, start_date, end_date):
 
 def check_starting_place(starting_place):
     """
-    Find matching public transport stops for the entered place.
-    Return (suggestions, message): a list of stops with IDs and names,
-    plus an empty message on success or an error message if the search fails.
+    Goal:     Check whether the place the user typed is a real public transport stop.
+    Input:    the text the user typed in the sidebar
+    Website:  The "We have found a starting location", "could not find" or "currently unavailable"
+              message in the sidebar.
+    Returns:  (stops, flag): the list of stops found, and a flag:
+              1 = at least one stop found, 0 = no stop found, 2 = the search failed (API not reachable).
     """
     # ChatGPT / Codex (OpenAI), model Astra 6.1: AI-assisted input preparation and API parameters; adapted by Jan. See GENAI_LOG.md.
     # Remove leading and trailing spaces.
@@ -693,7 +696,7 @@ def check_starting_place(starting_place):
         return [], 2
 
     # ChatGPT / Codex (OpenAI), model Astra 6.1: station-filtering loop; adapted by Jan. See GENAI_LOG.md.
-    # Keep only results with a public transport stop ID. The station_success variable is used to indicate whether a valid starting location was found (1) or not (0).
+    # Keep only results with a public transport stop ID. The station_success variable is used to indicate whether a valid starting location was found (1) or not (0); 2 means the API request failed (see above).
     vorschlaege = []
 
     for station in daten.get("stations", []):
@@ -755,7 +758,7 @@ def travel_time_minutes(starting_place, resort):
     daten = antwort.json()
     # End of ChatGPT / Codex code (API request, request-error handling and response decoding).
 
-    # Same-stop safety check: adapted by Jan from a suggestion shared in team feedback (supported by Claude Code (Anthropic), model Claude Opus 5.5)
+    # Same-stop safety check: adapted by Jan from a suggestion shared in team feedback (supported by Claude Code (Anthropic), model Claude Opus 5.5). See GENAI_LOG.md.
     von = daten.get("from") or {}
     nach = daten.get("to") or {}
     if von.get("id") is not None and von.get("id") == nach.get("id"):
