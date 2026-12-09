@@ -36,7 +36,7 @@ from data import load_stations, load_snow_depth, load_resorts, link_stations_to_
 import folium
 from streamlit_folium import folium_static
 import plotly.graph_objects as go #draws the interactive bar chart (model vs. historical average) in the "About our model" tab
-from datetime import timedelta
+from datetime import date, timedelta
 
 # =============================================================================
 # SECTION 0: SETTINGS (Fabio)
@@ -958,6 +958,8 @@ def show_sidebar():
     travel_date_start = st.sidebar.date_input(
         label="First day of your holiday week",
         value=None,
+        min_value = date(2024, 12, 1),
+        max_value = date(2025, 4, 24),
         format="DD.MM.YYYY",
         help="A ski week is always 7 days long. We add the other 6 days automatically.")
 
