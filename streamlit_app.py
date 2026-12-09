@@ -1305,7 +1305,7 @@ def show_holidayplanner():
     
     st.title("🎿 Holidayplanner")
 
-    st.subheader(" This page helps you plan your Skiing trip based on the probability of great snow circumstances")
+    st.subheader("This page helps you plan your ski trip based on the probability of good snow conditions")
 
     # With the previously defined show_sidebar function we store the user's filter in these variables, which we use later on
     starting_place, possible_cantons, max_travelminutes, travel_date_start, travel_date_end = show_sidebar()
@@ -1420,7 +1420,7 @@ def show_holidayplanner():
     selected_resort_name = None
     # Let the user choose one resort for a detailed snow check, but only after valid dates are selected.
     if chances is not None and not filtered_resorts.empty:
-        st.subheader("Analyze a specifc resort more precisely")
+        st.subheader("Analyze a specific resort more precisely")
 
         selected_resort_name = st.selectbox(
             "Choose a ski resort for the more detailed view (the table below may help)",
