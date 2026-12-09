@@ -1169,8 +1169,8 @@ def show_resort_snow_check(resort, chance, average, snow_depth, start_date):
 
     if chance is None or pd.isna(chance):
         st.info(
-            "No prediction is available for this resort because its station "
-            "was unable to be used for training the model."
+            "No prediction is available for this resort because its weather station "
+            "has no usable snow measurements."
         )
         return
 
