@@ -1601,6 +1601,12 @@ def show_about_model(results):
         "happened, so a model that says 90% for a week that turns out good gets a small error. "
         "A lower Brier score is better, and 0 would be a perfect model.")
 
+    # Note on the tested vs. the live model: written by Claude Code (Anthropic), model Claude Opus 5.5, at Fabio's request. See GENAI_LOG.md.
+    st.write(
+        "We ran this test on our archived dataset from 2015 to 2023 (19 stations, experiments/ml_dataset.csv). "
+        "The model on the Holidayplanner uses the same settings, but learns from all data up to April 2026 "
+        "from the 17 stations linked to our resorts, so its exact chances can differ slightly from this test.")
+
     # If the results file is missing, we stop here with a friendly message instead of an error.
     if results is None or results.empty:
         st.warning(
