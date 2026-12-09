@@ -1347,11 +1347,12 @@ def show_holidayplanner():
             snow_data_list.append(station_snow)
 
         progress_bar.progress((i + 1) / len(relevant_station_codes))
-    # End of ChatGPT code (snow data loading loop).
+    
 
     # Clear the progress bar and loading message after the snow data has been successfully loaded
     progress_bar.empty()
     loading_message.empty()
+    # End of ChatGPT code (snow data loading loop with progress bar).
 
     # Create good-week labels. Written by ChatGPT (OpenAI), model GPT-6, at Noah's request; reviewed by Noah. See GENAI_LOG.md.
     if len(snow_data_list) == 0:
